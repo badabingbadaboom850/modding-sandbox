@@ -1695,3 +1695,13 @@ No changes to the save struct, inventory capacity, boss stats or story IDs.
 Festival visitor encore after picnic, camp reactions, Scott's Olivine memory,
 cabin choice, seasonal endings, Greg and Crumbs are optional flavor.
 Do not merge PR2. Verify old-save startup and the Eusine return separately.
+
+## Rendered checks and metatiles
+These Johto metatiles use twelve halfwords per block (three layers). The
+follow-up layout correction uses whole trees, flower tile 4, plank 2D and
+indoor flooring. Rendered in mGBA WASM on the 730863a ROM with only these
+three map blocks replaced. Riko's pads open and the Lv52 guardian starts
+against a Lv42 lead. Mirror and Lantern entrances and south exits returned
+to Cianwood on isolated receipt fixtures. On the unmodified 730863a ROM the
+Scenic save copy cleared Eusine, walked away, saved, reset and continued at
+(18,40) with both Cianwood and Suicune vars now 2. Keep private saves out of Git.
