@@ -58,7 +58,7 @@ class Sisters(unittest.TestCase):
    for outcome in [2,3,4,5]:
     r=run_at(key,3,outcomes=[outcome,1]).run(prefix+'_Guardian');self.assertEqual(r.vars[key],3);self.assertFalse(r.locked)
     r.run(prefix+'_Guardian');self.assertEqual(r.vars[key],5);self.assertIn(flag,r.flags)
-    r.run(prefix+'_Guardian');self.assertEqual(r.gifts,1);self.assertEqual(r.battles,2)
+    r.answers=iter([0]);r.run(prefix+'_Guardian');self.assertEqual(r.gifts,1);self.assertEqual(r.battles,2)
    r=run_at(key,3,answers=[0]).run(prefix+'_Guardian');self.assertEqual(r.battles,0)
    r=run_at(key,3,room=False).run(prefix+'_Guardian');self.assertEqual(r.vars[key],4);self.assertNotIn(flag,r.flags)
    r.girls=False;r.room=True;r.run(prefix+'_Guardian');self.assertEqual(r.vars[key],5);self.assertEqual(r.battles,1);self.assertEqual(r.gifts,1)

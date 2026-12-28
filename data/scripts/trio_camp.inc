@@ -72,18 +72,21 @@ TrioCamp_Riko::
 	lockall
 	faceplayer
 	setvar VAR_TEMP_E, 0
+	goto_if_set FLAG_TRIO_RIFT_COURAGE_RECEIVED, TrioCamp_RikoHome
 	msgbox TrioCamp_RikoHello, MSGBOX_DEFAULT
 	goto TrioCamp_GirlMenu
 TrioCamp_Bijuu::
 	lockall
 	faceplayer
 	setvar VAR_TEMP_E, 1
+	goto_if_set FLAG_TRIO_RIFT_FIRE_RECEIVED, TrioCamp_BijuuHome
 	msgbox TrioCamp_BijuuHello, MSGBOX_DEFAULT
 	goto TrioCamp_GirlMenu
 TrioCamp_Penny::
 	lockall
 	faceplayer
 	setvar VAR_TEMP_E, 2
+	goto_if_set FLAG_TRIO_RIFT_BRAVERY_RECEIVED, TrioCamp_PennyHome
 	msgbox TrioCamp_PennyHello, MSGBOX_DEFAULT
 TrioCamp_GirlMenu:
 	closemessage
@@ -513,3 +516,24 @@ TrioCamp_ChecklistSavedText:
 	.string "Camp memory - saved\p"
 	.string "A quiet room for Mom and\nall three girls.$"
 
+
+TrioCamp_RikoHome:
+	msgbox TrioCamp_RikoHomeText, MSGBOX_DEFAULT
+	goto TrioCamp_GirlMenu
+
+TrioCamp_RikoHomeText:
+	.string "Riko barks into a mug.\nThe mug barks back.\pShe moves it to the head\nof the table.$"
+
+TrioCamp_BijuuHome:
+	msgbox TrioCamp_BijuuHomeText, MSGBOX_DEFAULT
+	goto TrioCamp_GirlMenu
+
+TrioCamp_BijuuHomeText:
+	.string "Two taps from inside a\nbasket. You lift the lid.\pEmpty. Two taps from the\nbasket behind you.$"
+
+TrioCamp_PennyHome:
+	msgbox TrioCamp_PennyHomeText, MSGBOX_DEFAULT
+	goto TrioCamp_GirlMenu
+
+TrioCamp_PennyHomeText:
+	.string "Penny drags her blanket\nover to the door.\pShe wants to be the first\nto welcome everyone in.$"

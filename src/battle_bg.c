@@ -24,6 +24,7 @@
 #include "trig.h"
 #include "window.h"
 #include "constants/rgb.h"
+#include "constants/maps.h"
 #include "constants/songs.h"
 #include "constants/trainers.h"
 #include "constants/battle_anim.h"
@@ -676,6 +677,39 @@ static u8 GetBattleEnvironmentByMapScene(u8 mapBattleScene)
     return BATTLE_ENVIRONMENT_PLAIN;
 }
 
+static u16 EchoBattleMap(void)
+{
+    return ((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum;
+}
+
+// Grade the three background banks only. The party, UI and battle rules
+// retain their normal colors and mechanics, including after a menu redraw.
+static void LoadEchoAwarePalette(u16 environment)
+{
+    const u16 *source = gBattleEnvironmentInfo[environment].palette;
+    u16 colors[48];
+    u16 tint;
+    switch (EchoBattleMap())
+    {
+    case MAP_TRIO_ECHO_WOODS: tint = RGB(31, 9, 23); break;
+    case MAP_TRIO_MIRROR_HOUSE: tint = RGB(17, 5, 31); break;
+    case MAP_TRIO_LANTERN_TRAIL: tint = RGB(31, 18, 3); break;
+    default:
+        LoadPalette(source, BG_PLTT_ID(2), sizeof(colors));
+        return;
+    }
+    for (u32 i = 0; i < ARRAY_COUNT(colors); i++)
+    {
+        u16 c = source[i];
+        u32 r = GET_R(c), g = GET_G(c), b = GET_B(c);
+        u32 light = (r + 2 * g + b) / 4;
+        colors[i] = RGB((2 * r + light + GET_R(tint)) / 4,
+                        (2 * g + light + GET_G(tint)) / 4,
+                        (2 * b + light + GET_B(tint)) / 4);
+    }
+    LoadPalette(colors, BG_PLTT_ID(2), sizeof(colors));
+}
+
 // Loads the initial battle environment.
 static void LoadBattleEnvironmentGfx(u16 environment)
 {
@@ -684,7 +718,7 @@ static void LoadBattleEnvironmentGfx(u16 environment)
     // Copy to bg3
     DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tileset, (void *)(BG_CHAR_ADDR(2)));
     DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tilemap, (void *)(BG_SCREEN_ADDR(26)));
-    LoadPalette(gBattleEnvironmentInfo[environment].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
+    LoadEchoAwarePalette(environment);
     TimeMixBattleBgPalette(FALSE);
 }
 
@@ -746,6 +780,13 @@ static u8 GetBattleEnvironmentOverride(void)
             return BATTLE_ENVIRONMENT_LEADER;
         else if (trainerClass == TRAINER_CLASS_CHAMPION)
             return BATTLE_ENVIRONMENT_CHAMPION;
+    }
+
+    switch (EchoBattleMap())
+    {
+    case MAP_TRIO_ECHO_WOODS: return BATTLE_ENVIRONMENT_GRASS;
+    case MAP_TRIO_MIRROR_HOUSE: return BATTLE_ENVIRONMENT_WILL;
+    case MAP_TRIO_LANTERN_TRAIL: return BATTLE_ENVIRONMENT_MOUNTAIN;
     }
 
     if (battleScene == MAP_BATTLE_SCENE_NORMAL)
@@ -1199,7 +1240,7 @@ bool8 LoadChosenBattleElement(u8 caseId)
         DecompressDataWithHeaderVram(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].background.tilemap, (void *)(BG_SCREEN_ADDR(26)));
         break;
     case 5:
-        LoadPalette(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
+        LoadEchoAwarePalette(GetBattleEnvironmentOverride());
         TimeMixBattleBgPalette(FALSE);
         break;
     case 6:

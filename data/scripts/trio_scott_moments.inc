@@ -91,6 +91,7 @@ TrioScott_Olivine_Replay:
 	call TrioScott_Olivine_Read
 	goto TrioScott_Close
 TrioScott_Olivine_Read::
+	call_if_set FLAG_TRIO_RIFT_BRAVERY_RECEIVED, TrioScott_Porch
 	msgbox TrioScott_Olivine_Memory, MSGBOX_DEFAULT
 	return
 TrioScott_Olivine_Page::
@@ -230,3 +231,10 @@ TrioScott_LaterText:
 
 TrioScott_BookIntro:
 	.string "Scott moments.\pThe little breaks between\nthe big adventures.\pSaved pages can be read\nagain. Waiting pages show\pwhere to find Scott.$"
+
+TrioScott_Porch:
+	msgbox TrioScott_PorchText, MSGBOX_DEFAULT
+	return
+
+TrioScott_PorchText:
+	.string "Scott: Remember when we\nused to wait at the door\pso Penny knew it was\nsafe?\pNow she waits there for\nus.\pI love the home you've\nmade for her. For all of\pus.$"

@@ -236,7 +236,7 @@ TrioSeasonFall_WrongText:
 TrioSeasonFall_IdleText:
 	.string "Ask the host for a round.\nYour sisters are waiting!$"
 TrioSeasonFall_WinText:
-	.string "Three happy sisters!\nYou finished this round.$"
+	.string "You rake one last pile.\pA black puff disappears\ninto it. Two eyebrows\pslowly rise.$"
 TrioSeasonFall_ClaimedText:
 	.string "Gifts are yours forever.\nReturn for a varied round!$"
 TrioSeasonFall_FullText:
@@ -494,7 +494,7 @@ TrioSeasonThanksgiving_WrongText:
 TrioSeasonThanksgiving_IdleText:
 	.string "Ask the host for a round.\nYour sisters are waiting!$"
 TrioSeasonThanksgiving_WinText:
-	.string "Three happy sisters!\nYou finished this round.$"
+	.string "Penny carries a napkin to\nevery chair. Bijuu\pfollows a step behind,\ncollecting them.$"
 TrioSeasonThanksgiving_ClaimedText:
 	.string "Gifts are yours forever.\nReturn for a varied round!$"
 TrioSeasonThanksgiving_FullText:
@@ -753,7 +753,7 @@ TrioSeasonChristmas_WrongText:
 TrioSeasonChristmas_IdleText:
 	.string "Ask the host for a round.\nYour sisters are waiting!$"
 TrioSeasonChristmas_WinText:
-	.string "Three happy sisters!\nYou finished this round.$"
+	.string "Three stockings by the\ntree. Four little bumps.\pBijuu has put her tail in\na stocking of its own.$"
 TrioSeasonChristmas_ClaimedText:
 	.string "Gifts are yours forever.\nReturn for a varied round!$"
 TrioSeasonChristmas_FullText:
@@ -1019,7 +1019,7 @@ TrioSeasonNewYear_WrongText:
 TrioSeasonNewYear_IdleText:
 	.string "Ask the host for a round.\nYour sisters are waiting!$"
 TrioSeasonNewYear_WinText:
-	.string "Three happy sisters!\nYou finished this round.$"
+	.string "At midnight you hear one\ntiny bark.\pRiko checks the clock.\nFirst word of the year.\pAgain.$"
 TrioSeasonNewYear_ClaimedText:
 	.string "Gifts are yours forever.\nReturn for a varied round!$"
 TrioSeasonNewYear_FullText:

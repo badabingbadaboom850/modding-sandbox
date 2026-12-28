@@ -208,22 +208,22 @@ TrioGang_StolenText:
 	.string "A bushy tail snatches your\nsnack:\p{STR_VAR_1}!\pIn broad daylight. Again.$"
 
 TrioGang_Intro1:
-	.string "One Greedent guards the\nsnack.\pRiko demands the snack\nback. It demands a battle.$"
+	.string "The thief introduces\nhimself as Crumbs.\pOne Greedent guards the\nsnack.\pRiko demands the snack\nback. It demands a battle.$"
 
 TrioGang_Intro2:
-	.string "The thief brought a\nfriend.\pTwo level-35 Greedents.\nApparently this is now a\pfamily business.$"
+	.string "Crumbs has hired a lawyer\nnamed Biscuit.\pThe thief brought a\nfriend.\pTwo level-35 Greedents.\nApparently this is now a\pfamily business.$"
 
 TrioGang_Intro3:
-	.string "Three level-48 Greedents\nsurround the snack.\pOne is wearing an\nimaginary manager badge.\pBijuu would like to speak\nto the manager. With\pclaws.$"
+	.string "Biscuit has promoted\nhimself to manager.\pThree level-48 Greedents\nsurround the snack.\pOne is wearing an\nimaginary manager badge.\pBijuu would like to speak\nto the manager. With\pclaws.$"
 
 TrioGang_Intro4:
-	.string "Four level-62 Greedents\ndemand a road snack tax.\pThey have no paperwork.\nThey have very large\pcheeks.\pPenny refuses to recognize\ntheir authority.$"
+	.string "Crumbs produces a tiny\ntoll booth.\pFour level-62 Greedents\ndemand a road snack tax.\pThey have no paperwork.\nThey have very large\pcheeks.\pPenny refuses to recognize\ntheir authority.$"
 
 TrioGang_Intro5:
-	.string "Five level-78 Greedents.\nOn the road to the League.\pTheir snack protection\nracket has gone regional.\pRiko is considering\norganized barking.$"
+	.string "Biscuit unveils a map. It\nis a napkin.\pFive level-78 Greedents.\nOn the road to the League.\pTheir snack protection\nracket has gone regional.\pRiko is considering\norganized barking.$"
 
 TrioGang_Intro6:
-	.string "Six level-100 Greedents\nmug you in broad daylight.\pYou became Champion. They\nbecame a snack cartel.\pThey brought perfect IVs,\ntrained stats and held\pitems.\pBijuu looks offended.\nPenny looks furious. Riko\plooks hungry.\pThis is absurd. You\nchallenge them anyway.$"
+	.string "Crumbs adjusts his tie.\nBiscuit eats the\pevidence.\pSix level-100 Greedents\nmug you in broad daylight.\pYou became Champion. They\nbecame a snack cartel.\pThey brought perfect IVs,\ntrained stats and held\pitems.\pBijuu looks offended.\nPenny looks furious. Riko\plooks hungry.\pThis is absurd. You\nchallenge them anyway.$"
 
 TrioGang_NextText:
 	.string "The snack is back. The\ngang retreats.\pUnfortunately, they appear\nto be recruiting.$"

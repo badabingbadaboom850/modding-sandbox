@@ -42,7 +42,7 @@ GregRoam_CianwoodCity::
 	msgbox GregRoam_CianwoodCity_After, MSGBOX_DEFAULT
 	end
 GregRoam_CianwoodCity_Seen:
-	.string "Greg: You sailed here to\nescape me? Garchomp packed\pa lunch.$"
+	.string "Greg: I swam here to\nambush you.\pPenny got here first. She\nhas very short legs. Do\pNOT tell Scott.$"
 GregRoam_CianwoodCity_Beaten:
 	.string "Greg: Sea breeze. Rematch\nin a vacuum.$"
 GregRoam_CianwoodCity_After:
@@ -54,7 +54,7 @@ GregRoam_Route42::
 	msgbox GregRoam_Route42_After, MSGBOX_DEFAULT
 	end
 GregRoam_Route42_Seen:
-	.string "Greg: Three cave\nentrances. Zero exits from\pthis conversation.$"
+	.string "Greg: I heard you told\nScott.\pHe sent me a picture of\nPenny in goggles.$"
 GregRoam_Route42_Beaten:
 	.string "Greg: Cave echo. I heard\nthe wrong move.$"
 GregRoam_Route42_After:
@@ -66,7 +66,7 @@ GregRoam_BlackthornCity::
 	msgbox GregRoam_BlackthornCity_After, MSGBOX_DEFAULT
 	end
 GregRoam_BlackthornCity_Seen:
-	.string "Greg: Clair trains\ndragons. I train everyone\pto fear mine.$"
+	.string "Greg: The goggles were\nfunny. I'll give you\pthat.\pI have trained in secret\nsince Tuesday.$"
 GregRoam_BlackthornCity_Beaten:
 	.string "Greg: Clair bribed my\ndragons. Obviously.$"
 GregRoam_BlackthornCity_After:
@@ -138,7 +138,7 @@ GregRoam_SaffronCity::
 	msgbox GregRoam_SaffronCity_After, MSGBOX_DEFAULT
 	end
 GregRoam_SaffronCity_Seen:
-	.string "Greg: Psychic city, huh?\nPredict what happens when\pI say Garchomp.$"
+	.string "Greg: My phone keeps\nbuzzing.\pScott made the goggles\npicture our family group\pphoto.$"
 GregRoam_SaffronCity_Beaten:
 	.string "Greg: You read my mind.\nIllegal outside Saffron.$"
 GregRoam_SaffronCity_After:

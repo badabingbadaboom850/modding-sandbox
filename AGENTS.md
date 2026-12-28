@@ -1680,3 +1680,18 @@ missing members. Nine transient grass, splash, dust and ripple effects skip
 allocation with eight or fewer free slots and balance their active-list entry.
 Do not apply this to required actors or scripted effects. No save ABI changes.
 The complete Cianwood post-Eusine replay is still a separate emulator check.
+
+## Echo homecomings
+The three existing layouts retain dimensions, IDs, warp tiles and gate rows.
+Echo Woods has flower loops, Mirror House uses a two-detail listening puzzle,
+and Lantern Trail bends west and east. Optional sign memories and post-claim
+guardian rematches never issue new charms. Gate practice on receipt flags so
+old state 5 saves without a receipt still get their first item. Use
+tools/rift/check_echo_return.py with the Rift tests. Battle grading affects
+only the three background banks. Both floor and guide exits resolve at
+ApplyCurrentWarp. VAR_TRIO_ECHO_CENTER (416D in existing storage) permits only
+Cianwood, Mahogany, Olivine or Ecruteak, with Goldenrod as the default.
+No changes to the save struct, inventory capacity, boss stats or story IDs.
+Festival visitor encore after picnic, camp reactions, Scott's Olivine memory,
+cabin choice, seasonal endings, Greg and Crumbs are optional flavor.
+Do not merge PR2. Verify old-save startup and the Eusine return separately.

@@ -402,6 +402,7 @@ TrioFestival_ScottWaiting:
 TrioFestival_Visitor::
 	lockall
 	faceplayer
+	goto_if_set FLAG_TRIO_FESTIVAL_PICNIC, TrioFestival_Encore
 	msgbox TrioFestival_VisitorText, MSGBOX_DEFAULT
 	call_if_set FLAG_TRIO_FESTIVAL_RIKO, TrioFestival_VisitorRiko
 	call_if_set FLAG_TRIO_FESTIVAL_BIJUU, TrioFestival_VisitorBijuu
@@ -661,3 +662,37 @@ TrioFestival_CourseIdleText:
 
 TrioFestival_CourseOrderText:
 	.string "Follow the course in\norder: north of Penny,\pthen east, then south.$"
+
+TrioFestival_Encore:
+	msgbox TrioFestival_EncoreAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioFestival_End
+	msgbox TrioFestival_EncoreFirst, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioFestival_EncoreHint
+	playmoncry SPECIES_FIDOUGH, CRY_MODE_NORMAL
+	waitmoncry
+	msgbox TrioFestival_EncoreSecond, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, TrioFestival_EncoreHint
+	playmoncry SPECIES_BIJUU, CRY_MODE_NORMAL
+	waitmoncry
+	playmoncry SPECIES_RIKO, CRY_MODE_NORMAL
+	waitmoncry
+	msgbox TrioFestival_EncoreWin, MSGBOX_DEFAULT
+	goto TrioFestival_End
+TrioFestival_EncoreHint:
+	msgbox TrioFestival_EncoreHelp, MSGBOX_DEFAULT
+	goto TrioFestival_End
+
+TrioFestival_EncoreAsk:
+	.string "An encore? You're the\nconductor!\pThe bell starts the show.\nOur detective takes the\pmiddle. The diva bows\nlast.\pReady?$"
+
+TrioFestival_EncoreFirst:
+	.string "Give Penny the first cue?$"
+
+TrioFestival_EncoreSecond:
+	.string "Is it Riko's turn now?$"
+
+TrioFestival_EncoreWin:
+	.string "Bijuu catches the ribbon.\nRiko takes a bow.\pPenny rings the bell\nagain. Riko takes another\pbow.\pThis could go on all day.$"
+
+TrioFestival_EncoreHelp:
+	.string "Riko takes a bow anyway.\pTry Penny, then Bijuu.\nSave the biggest bark for\plast.$"

@@ -64,11 +64,19 @@ TrioMirror_CopyA::
 	lockall
 	faceplayer
 	msgbox TrioMirror_CopyAText, MSGBOX_DEFAULT
+	goto_if_ne VAR_TRIO_RIFT_BIJUU_STATE, 2, TrioRift_End
+	msgbox TrioMirror_ChooseText, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioRift_End
+	msgbox TrioMirror_FalseAText, MSGBOX_DEFAULT
 	goto TrioRift_End
 TrioMirror_CopyB::
 	lockall
 	faceplayer
 	msgbox TrioMirror_CopyBText, MSGBOX_DEFAULT
+	goto_if_ne VAR_TRIO_RIFT_BIJUU_STATE, 2, TrioRift_End
+	msgbox TrioMirror_ChooseText, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioRift_End
+	msgbox TrioMirror_FalseBText, MSGBOX_DEFAULT
 	goto TrioRift_End
 TrioMirror_Real::
 	lockall
@@ -86,12 +94,14 @@ TrioMirror_Real::
 TrioMirror_Guardian::
 	lockall
 	faceplayer
+	goto_if_set FLAG_TRIO_RIFT_FIRE_RECEIVED, TrioMirror_Reunion
 	goto_if_ge VAR_TRIO_RIFT_BIJUU_STATE, 4, TrioMirror_Victory
 	goto_if_ne VAR_TRIO_RIFT_BIJUU_STATE, 3, TrioMirror_FirstHint
 	call TrioSisters_CheckAll
 	goto_if_eq VAR_RESULT, FALSE, TrioRift_Missing
 	msgbox TrioMirror_GuardianText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioRift_End
+TrioMirror_Fight:
 	setvar VAR_0x8004, SPECIES_BIJUU_EMBER
 	specialvar VAR_RESULT, PrepareTrioSpiritTrial
 	goto_if_eq VAR_RESULT, FALSE, TrioRift_Missing
@@ -101,6 +111,7 @@ TrioMirror_Guardian::
 	special BattleSetup_StartTrioSpiritTrial
 	waitstate
 	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_set FLAG_TRIO_RIFT_FIRE_RECEIVED, TrioMirror_PracticeEnd
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, TrioMirror_Retry
 	setvar VAR_TRIO_RIFT_BIJUU_STATE, 4
 TrioMirror_Victory:
@@ -113,7 +124,7 @@ TrioMirror_Victory:
 	msgbox TrioMirror_GiftText, MSGBOX_DEFAULT
 	goto TrioRift_End
 TrioMirror_Retry:
-	msgbox TrioRift_RetryText, MSGBOX_DEFAULT
+	msgbox TrioMirror_RetryText, MSGBOX_DEFAULT
 	goto TrioRift_End
 TrioMirror_Pending:
 	msgbox TrioMirror_PendingText, MSGBOX_DEFAULT
@@ -126,31 +137,78 @@ TrioMirror_OfferText:
 TrioMirror_NotReadyText:
 	.string "Earn Riko's Courage in\nEcho Woods first. A\pfamiliar cat awaits beyond\nthe mirrors.$"
 TrioMirror_RikoText:
-	.string "Riko sniffs the three\ncats. A copy knows a name.\pYour Bijuu knows her\nfamily. Listen before\pchoosing.$"
+	.string "Riko: She taps twice on\nthe window when she wants\pto come in.\pOnce means she wants ME\nto open it for no reason.$"
 TrioMirror_TwoVoicesText:
-	.string "Both Riko heads agree! A\ncopy knows a name. Your\pBijuu knows her family.\nListen before choosing.$"
+	.string "Both heads agree. Two\ntaps on the window means\plet me in. One is a\nprank.$"
 TrioMirror_PennyText:
-	.string "Penny remembers the cocoa\nwho loves the backyard.\pThe real Bijuu stays when\na little sister is scared.$"
+	.string "Penny remembers a storm.\nAfter two taps, Bijuu\pcame inside.\pShe sat with her back to\nPenny and watched the\pdoor all night.$"
 TrioMirror_ArmoredText:
-	.string "Penny lowers her armor.\nShe remembers her cocoa in\pthe backyard, always\nstaying for a scared\psister.$"
+	.string "Penny taps her shield\ntwice. On stormy nights\pBijuu sat facing the\ndoor.$"
 TrioMirror_FirstHintText:
 	.string "Listen to Riko, then\nPenny. Their little\pmemories can guide you\nthrough mirrors.$"
 TrioMirror_CopyAText:
-	.string "I am the grandest Bijuu! I\nadore crowds and loud\prooms. Little sisters slow\nme down.$"
+	.string "Two taps. The cat climbs\nonto Penny's blanket and\psettles nose to nose.$"
 TrioMirror_CopyBText:
-	.string "I am the strongest Bijuu!\nI do not need a family. I\pwould leave Penny behind.$"
+	.string "One tap. She slips inside\nand keeps her eyes on the\pdoor.$"
 TrioMirror_RealText:
-	.string "Bijuu yawns. Backyard?\nYes. Cocoa? Of course.\pPenny worried? I am\nstaying. She rubs against\pyour hand.$"
+	.string "Tap. Tap.\pThe cat curls around\nPenny's feet. One ear\pturns toward the door.$"
 TrioMirror_ChooseText:
-	.string "Her sisters look hopeful.\nIs this your real Bijuu?$"
+	.string "Is this your Bijuu?$"
 TrioMirror_FoundText:
-	.string "Riko barks her approval.\nPenny leans into Bijuu.\pCopies can borrow a face.\nThey cannot borrow love.$"
+	.string "The other two cats fog\nthe glass with their\pnoses.\pBijuu draws a tiny fish\nin the mist. Both copies\ptry to eat it.$"
 TrioMirror_GuardianText:
-	.string "A tiny tail flame wakes.\nBijuu's own spark waits.\pFace this fierce guardian?\nLosses allow safe retries.$"
+	.string "A violet flame runs along\nthe silver frame.\pFace the guardian behind\nthe glass?$"
 TrioMirror_VictoryText:
-	.string "The flame warms Bijuu's\ntail. It does not burn her\psisters. Riko found her\nvoice. Bijuu found her own\pspark. Her full Spirit\nstill sleeps.$"
+	.string "Three tails flick. Two\nare reflections.\pPenny falls asleep before\nthe thunder stops. Bijuu\pkeeps watch.$"
 TrioMirror_GiftText:
 	.string "Keep Bijuu's Fire. Use it\nfrom Key Items on Bijuu to\pawaken her Ember form. Use\nagain to return. Penny's\planterns await next.$"
 TrioMirror_PendingText:
 	.string "Your Bag has no room.\nBijuu's Fire waits here.\pReturn whenever you like.\nNo new battle is needed.$"
+
+TrioMirror_Reunion:
+	msgbox TrioMirror_PeaceText, MSGBOX_DEFAULT
+	call TrioSisters_CheckAll
+	goto_if_eq VAR_RESULT, FALSE, TrioRift_End
+	msgbox TrioMirror_PracticeText, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, TrioMirror_Fight
+	goto TrioRift_End
+TrioMirror_PracticeEnd:
+	msgbox TrioMirror_AfterText, MSGBOX_DEFAULT
+	goto TrioRift_End
+
+TrioMirror_PeaceText:
+	.string "The real Bijuu has taught\nboth copies to knock over\pthe same vase.$"
+
+TrioMirror_PracticeText:
+	.string "Friendly rematch? All\nhealed after. No prize.$"
+
+TrioMirror_AfterText:
+	.string "All three cats bow. Only\none steals your seat.$"
+
+TrioMirror_FalseAText:
+	.string "Penny tilts her head. Who\nwas watching the door?$"
+
+TrioMirror_FalseBText:
+	.string "Riko: Count the taps. I\nhave opened that window\pWAY too many times.$"
+
+TrioMirror_RetryText:
+	.string "Your girls are healed.\nThe glass remembers who\pyou chose. Try again any\ntime.$"
+
+TrioMirrorHouse_SecretGlass::
+	lockall
+	msgbox TrioMirrorHouse_SecretGlassText, MSGBOX_DEFAULT
+	releaseall
+	end
+
+TrioMirrorHouse_SecretGlassText:
+	.string "A paw print on the glass.\nUnder it, two little\pdots.$"
+
+TrioMirrorHouse_SecretFrame::
+	lockall
+	msgbox TrioMirrorHouse_SecretFrameText, MSGBOX_DEFAULT
+	releaseall
+	end
+
+TrioMirrorHouse_SecretFrameText:
+	.string "Scratched into the frame:\nWhen it thunders, who\pkeeps watch?$"
 `

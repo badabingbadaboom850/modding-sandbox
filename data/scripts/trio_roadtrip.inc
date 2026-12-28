@@ -376,6 +376,13 @@ TrioRoad_CabinRainTalk::
 	goto TrioRoad_End
 TrioRoad_CabinAfter::
 	msgbox TrioRoad_CabinAfterText, MSGBOX_DEFAULT
+	msgbox TrioRoad_PorchAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioRoad_Indoors
+	msgbox TrioRoad_OutsideText, MSGBOX_DEFAULT
+	goto TrioRoad_Settle
+TrioRoad_Indoors:
+	msgbox TrioRoad_InsideText, MSGBOX_DEFAULT
+TrioRoad_Settle:
 	call TrioRoad_TrySouvenir
 	goto TrioRoad_End
 TrioRoad_TrySouvenir::
@@ -813,3 +820,12 @@ TrioRoad_BreatheName:
 TrioRoad_BackName:
 	.string "Take a break$"
 
+
+TrioRoad_PorchAsk:
+	.string "Sit on the porch? We can\nalso stay by the fire.$"
+
+TrioRoad_OutsideText:
+	.string "Scott gives you his\njacket. A warm nose pokes\pout of each sleeve.\pRiko is in the hood.$"
+
+TrioRoad_InsideText:
+	.string "Bijuu stretches across\nthe hearth. Penny\pstretches farther.\pRiko measures them with a\nshoelace and declares\pherself the winner.$"

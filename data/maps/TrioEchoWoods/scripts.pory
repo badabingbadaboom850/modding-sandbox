@@ -1,9 +1,4 @@
 raw `
-
-
-
-
-
 @ Independent first Rift chapter. All progression is saved; no on-frame battles.
 TrioEchoWoods_MapScripts::
 	map_script MAP_SCRIPT_ON_LOAD, TrioRift_Load
@@ -150,12 +145,14 @@ TrioRift_Order:
 TrioRift_Guardian::
 	lockall
 	faceplayer
+	goto_if_set FLAG_TRIO_RIFT_COURAGE_RECEIVED, TrioRift_Reunion
 	goto_if_ge VAR_TRIO_RIFT_RIKO_STATE, 4, TrioRift_Victory
 	goto_if_ne VAR_TRIO_RIFT_RIKO_STATE, 3, TrioRift_Order
 	call TrioSisters_CheckAll
 	goto_if_eq VAR_RESULT, FALSE, TrioRift_Missing
 	msgbox TrioRift_GuardianText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioRift_End
+TrioRift_Fight:
 	setvar VAR_0x8004, SPECIES_RIKO_ECHO
 	specialvar VAR_RESULT, PrepareTrioSpiritTrial
 	goto_if_eq VAR_RESULT, FALSE, TrioRift_Missing
@@ -165,6 +162,7 @@ TrioRift_Guardian::
 	special BattleSetup_StartTrioSpiritTrial
 	waitstate
 	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_set FLAG_TRIO_RIFT_COURAGE_RECEIVED, TrioRift_PracticeEnd
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, TrioRift_Retry
 	setvar VAR_TRIO_RIFT_RIKO_STATE, 4
 TrioRift_Victory:
@@ -191,9 +189,9 @@ TrioRift_NotReadyText:
 TrioRift_MissingText:
 	.string "Bring Riko, Bijuu and\nPenny to explore together.$"
 TrioRift_ExitText:
-	.string "Return to Goldenrod?\nOpened paths stay open.$"
+	.string "Back to the Center? Your\npath stays open.$"
 TrioRift_RikoText:
-	.string "Riko barks at the stones.\nThe woods bark back!\pTouch the soft echo pads.\nHer sisters will help.$"
+	.string "Riko barks. Two paths\nanswer.\pRiko: Excuse me. I was\nspeaking.\pEcho: So was I.$"
 TrioRift_WingText:
 	.string "Riko folds her wings.\nEven the leaves listen.\pShe could fly on ahead...\nbut waits for her sisters.$"
 TrioRift_BijuuText:
@@ -205,25 +203,25 @@ TrioRift_PennyText:
 TrioRift_ArmorText:
 	.string "Penny lowers her shield\nso Riko can nuzzle her.\pBeing brave means keeping\nyour family close.$"
 TrioRift_Echo1Text:
-	.string "The first pad hums softly.\nLet Riko answer it?$"
+	.string "The stones hum twice. Let\nRiko bark back?$"
 TrioRift_Answer1Text:
-	.string "Riko gives a tiny bark.\nPenny answers with a wag.\pThe stones shift.\nHer sisters follow her.$"
+	.string "Riko: I said ONE bark.\pThe woods: ONE bark!\pBijuu sits down. This\ncould take a while.$"
 TrioRift_Echo2Text:
-	.string "The next echo trembles.\nLet Riko answer gently?$"
+	.string "A small voice asks for a\nturn. Let it speak?$"
 TrioRift_Answer2Text:
-	.string "Riko tries a softer bark.\nBijuu adds a sleepy purr.\pThe lonely echo settles.\nAnother path appears.$"
+	.string "Riko opens her mouth.\pShe shuts it again.\pPenny hears the answer\nfirst. Her tail brushes a\ppath through the leaves.$"
 TrioRift_Echo3Text:
-	.string "The last echo goes quiet.\nCall to it together?$"
+	.string "The last echo is barely a\nwhisper. Listen together?$"
 TrioRift_Answer3Text:
-	.string "Penny leans against Riko.\nBijuu curls beside them.\pOne bark. One safe family.\nThe guardian awakens.$"
+	.string "I thought you'd go on\nwithout me.\pRiko: Absolutely not.\nWe're a parade. Get in\pline.$"
 TrioRift_AlreadyText:
 	.string "This echo remembers you.\nThe path is still open.$"
 TrioRift_OrderText:
 	.string "A nearer echo is waiting.\nFollow the trail together.$"
 TrioRift_GuardianText:
-	.string "Two heads bow to Riko.\nA voice fills the leaves.\pPower is not being loud.\nIt is keeping them safe.\pFace the woods guardian?\nLosses allow safe retries.$"
+	.string "Two heads. Two matching\nfrowns.\pRiko: Oh. Is that what I\nsound like?\pFace the guardian of the\nmoonlit court?$"
 TrioRift_VictoryText:
-	.string "The guardian bows again.\nRiko looks at her sisters.\pA second voice answers.\nTwo heads. One heart.\pHer full Spirit sleeps.\nHer story has just begun.\pHer bark found the way.\nTheir love led her home.\pThe woods remember you.\nOther echoes lie ahead.$"
+	.string "One head starts a bark.\nThe other waits.\pThen the second finishes\nthe note.\pRiko looks at Penny. Was\nthat too loud?\pPenny nudges her to do it\nagain.$"
 TrioRift_GiftText:
 	.string "Riko called to the woods.\nHer courage answered.\pKeep Riko's Courage.\nUse it from Key Items.\pIt awakens her echo form.\nUse again to return.$"
 TrioRift_PendingText:
@@ -280,7 +278,9 @@ TrioRift_NextOffer:
 	setvar VAR_0x8007, 1
 	msgbox TrioRift_RevisitMirrorText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, YES, TrioRift_OfferReturn
-	goto TrioRift_OfferLantern
+	setvar VAR_0x8007, 2
+	msgbox TrioRift_ReturnPennyText, MSGBOX_YESNO
+	return
 TrioRift_OfferEcho:
 	setvar VAR_0x8007, 0
 	msgbox TrioRift_FestivalOfferText, MSGBOX_YESNO
@@ -308,11 +308,11 @@ TrioRift_WarpLantern:
 TrioRift_RevisitEchoText:
 	.string "Three sparks are awake!\nRevisit Riko's Echo Woods?$"
 TrioRift_RevisitMirrorText:
-	.string "Revisit Bijuu's Mirror\nHouse?$"
+	.string "Visit Bijuu and her two\naccomplices again?$"
 TrioRift_MirrorOfferText:
 	.string "Riko's echo found a path.\nBijuu hears another call.\pReady for the Mirror\nHouse? You can return any\ptime.$"
 TrioRift_LanternOfferText:
-	.string "Bijuu's spark lights a\npath. Penny's lanterns\pwait ahead. Ready for the\nLantern Trail? You can\preturn any time.$"
+	.string "Follow Penny's lanterns\nto the hillside?$"
 
 @ Optional conversation with the existing old man west of Goldenrod's Center.
 TrioRift_TownOffer::
@@ -337,4 +337,45 @@ TrioRift_CheckAtmosphere::
 	setvar VAR_RESULT, TRUE
 TrioRift_AtmosphereReturn:
 	return
+
+TrioRift_Reunion:
+	msgbox TrioRift_PeaceText, MSGBOX_DEFAULT
+	call TrioSisters_CheckAll
+	goto_if_eq VAR_RESULT, FALSE, TrioRift_End
+	msgbox TrioRift_PracticeText, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, YES, TrioRift_Fight
+	goto TrioRift_End
+TrioRift_PracticeEnd:
+	msgbox TrioRift_AfterText, MSGBOX_DEFAULT
+	goto TrioRift_End
+
+TrioRift_PeaceText:
+	.string "One head rests on each of\nyour knees. A third head\pwould be a problem.$"
+
+TrioRift_PracticeText:
+	.string "Friendly rematch? All\nhealed after. No prize.$"
+
+TrioRift_AfterText:
+	.string "Riko calls it a draw. The\nother Riko has requested\pa recount.$"
+
+TrioRift_ReturnPennyText:
+	.string "Revisit Penny's lanterns?$"
+
+TrioEchoWoods_SecretWest::
+	lockall
+	msgbox TrioEchoWoods_SecretWestText, MSGBOX_DEFAULT
+	releaseall
+	end
+
+TrioEchoWoods_SecretWestText:
+	.string "The west stone says: I am\nthe loudest.\pSomeone added: For now.$"
+
+TrioEchoWoods_SecretEast::
+	lockall
+	msgbox TrioEchoWoods_SecretEastText, MSGBOX_DEFAULT
+	releaseall
+	end
+
+TrioEchoWoods_SecretEastText:
+	.string "The east stone says: Let\nthe little voice finish.\pPenny has signed it with\na paw.$"
 `

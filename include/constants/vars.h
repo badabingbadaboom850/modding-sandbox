@@ -480,3 +480,6 @@
 // Independent one-time action arena victories and delivered prizes.
 #define VAR_TRIO_ARENA_WINS                     0x416B
 #define VAR_TRIO_ARENA_REWARDS                  0x416C
+
+// Store only an allowlisted departure Center for Echo exits. Zero means Goldenrod.
+#define VAR_TRIO_ECHO_CENTER                    0x416D
