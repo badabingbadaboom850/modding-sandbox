@@ -327,6 +327,8 @@ static void Nop(void)
 {
 }
 
+#include "trio_fx.h"
+
 void LaunchBattleAnimation(u32 animType, u32 animId)
 {
     s32 i;
@@ -454,6 +456,7 @@ void LaunchBattleAnimation(u32 animType, u32 animId)
 
     if (animType == ANIM_TYPE_MOVE)
     {
+        TryTrioAnimation(animId);
         for (i = 0; i < ARRAY_COUNT(sMovesWithQuietBGM); i++)
         {
             if (animId == sMovesWithQuietBGM[i])

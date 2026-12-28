@@ -30,7 +30,11 @@ cure status. Both unavailable fails normally. Contrary/Simple use the existing
 stat-change path. Sleep/freeze can prevent acting under normal battle rules.
 Long Game uses the standard binding duration and switch restrictions.
 Excuse You uses Revenge's damage-trigger behavior at ordinary priority.
-All new moves initially reuse established animations. Headless tests do not
+The 18 signatures, Floof Fury and Pom Supremacy have custom OBJ sequences
+in src/trio_fx.h. Their original scripts remain the fallback for contests,
+invisible battlers or limited sprite resources. The animations setting still
+applies. One callback owns at most 20 sprites, 44 tiles and one palette,
+then returns through Cmd_end for the normal sound and healthbox cleanup. Headless tests do not
 replace rendered tutor/summary/animation/real save/reload confirmation.
 
 | Girl | Move | Power / Accuracy / PP | Effect |
