@@ -379,10 +379,10 @@ TrioRoad_CabinAfter::
 	msgbox TrioRoad_PorchAsk, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioRoad_Indoors
 	msgbox TrioRoad_OutsideText, MSGBOX_DEFAULT
-	goto TrioRoad_Settle
+	goto TrioRoad_AfterPorch
 TrioRoad_Indoors:
 	msgbox TrioRoad_InsideText, MSGBOX_DEFAULT
-TrioRoad_Settle:
+TrioRoad_AfterPorch:
 	call TrioRoad_TrySouvenir
 	goto TrioRoad_End
 TrioRoad_TrySouvenir::
