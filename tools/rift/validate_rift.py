@@ -33,7 +33,7 @@ class Run:
     pc=stack.pop();continue
    if op in ('lockall','lock'):self.locked=True;continue
    if op in ('releaseall','release'):self.locked=False;continue
-   if op in ('faceplayer','closemessage','waitstate','playmoncry','waitmoncry'):continue
+   if op in ('delay','playse','faceplayer','closemessage','waitstate','playmoncry','waitmoncry'):continue
    if op in ('setflashlevel','animateflash'):self.flash=self.value(a[0]);continue
    if op=='msgbox':
     self.text.append(a[0])
@@ -46,7 +46,8 @@ class Run:
    if op=='giveitem':
     self.vars['VAR_RESULT']=int(self.room);self.gifts+=int(self.room);continue
    if op=='setmetatile':
-    x,y=int(a[0]),int(a[1]);self.blocks[y*24+x]=(self.blocks[y*24+x]&0xf000)|int(a[2],0)|(0x800 if self.value(a[3]) else 0);continue
+    w=13 if len(self.blocks)==130 else 24
+    x,y=int(a[0]),int(a[1]);self.blocks[y*w+x]=(self.blocks[y*w+x]&0xf000)|int(a[2],0)|(0x800 if self.value(a[3]) else 0);continue
    if op=='special':
     if a[0]=='BattleSetup_StartTrioSpiritTrial':self.battles+=1;self.last_outcome=next(self.outcomes,1)
     else:assert a[0]=='DrawWholeMapView',a

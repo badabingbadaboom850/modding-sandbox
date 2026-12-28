@@ -28,7 +28,7 @@ for area, prefix, girl, charm, start in [
         r = Run()
         r.blocks = list(struct.unpack(f'<{w*h}H', raw))
         r.vars[key] = state
-        if w == 24:
+        if w in (13,24):
             r.run(prefix + '_Load')
         seen = {start}
         todo = deque(seen)
@@ -57,6 +57,8 @@ for area in ('EchoWoods', 'LanternTrail'):
         tile = value & 0x7ff
         if value & 0x800 or tile == 0x1de:
             continue
-        tileset = 'secondary/national_park' if tile >= 1024 else 'primary/johto_general'
-        tiles = (ROOT / f'data/tilesets/{tileset}/metatiles.bin').read_bytes()
+        if tile >= 1024:
+            tiles = (ROOT / f'graphics/trio_echo/{area}.field.bin').read_bytes()[12800:]
+        else:
+            tiles = (ROOT / 'data/tilesets/primary/johto_general/metatiles.bin').read_bytes()
         assert not any(struct.unpack_from('<4H', tiles, 24 * (tile % 1024) + 16)), (area, tile)

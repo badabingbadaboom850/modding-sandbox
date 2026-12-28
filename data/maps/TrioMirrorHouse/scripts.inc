@@ -1,7 +1,11 @@
 
 @ Bijuu learns that being known is warmer than being copied.
 TrioMirrorHouse_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, TrioMirror_Load
 	.byte 0
+TrioMirror_Load:
+	call_if_ge VAR_TRIO_RIFT_BIJUU_STATE, 3, TrioMirror_Restore
+	end
 TrioMirror_Entrance::
 	lockall
 	faceplayer
@@ -11,6 +15,7 @@ TrioMirror_Entrance::
 	msgbox TrioMirror_OfferText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioRift_End
 	closemessage
+	call_if_eq VAR_TRIO_RIFT_BIJUU_STATE, 0, TrioMirror_Curtain
 	warp MAP_TRIO_MIRROR_HOUSE, 4, 7
 	waitstate
 	goto TrioRift_End
@@ -89,6 +94,9 @@ TrioMirror_Real::
 	msgbox TrioMirror_ChooseText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioRift_End
 	setvar VAR_TRIO_RIFT_BIJUU_STATE, 3
+	playse SE_GLASS_FLUTE
+	call TrioMirror_Restore
+	special DrawWholeMapView
 	msgbox TrioMirror_FoundText, MSGBOX_DEFAULT
 	goto TrioRift_End
 TrioMirror_Guardian::
@@ -102,6 +110,7 @@ TrioMirror_Guardian::
 	msgbox TrioMirror_GuardianText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioRift_End
 TrioMirror_Fight:
+	call_if_eq VAR_TRIO_RIFT_BIJUU_STATE, 3, TrioMirror_Ceremony
 	setvar VAR_0x8004, SPECIES_BIJUU_EMBER
 	specialvar VAR_RESULT, PrepareTrioSpiritTrial
 	goto_if_eq VAR_RESULT, FALSE, TrioRift_Missing
@@ -114,6 +123,8 @@ TrioMirror_Fight:
 	goto_if_set FLAG_TRIO_RIFT_FIRE_RECEIVED, TrioMirror_PracticeEnd
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, TrioMirror_Retry
 	setvar VAR_TRIO_RIFT_BIJUU_STATE, 4
+	playse SE_SHINY
+	msgbox TrioMirror_FinaleText, MSGBOX_DEFAULT
 TrioMirror_Victory:
 	msgbox TrioMirror_VictoryText, MSGBOX_DEFAULT
 	goto_if_set FLAG_TRIO_RIFT_FIRE_RECEIVED, TrioRift_End
@@ -211,3 +222,41 @@ TrioMirrorHouse_SecretFrame::
 
 TrioMirrorHouse_SecretFrameText:
 	.string "Scratched into the frame:\nWhen it thunders, who\pkeeps watch?$"
+
+TrioMirror_Restore:
+	setmetatile 2, 5, 0x400, FALSE
+	setmetatile 8, 5, 0x400, FALSE
+	setmetatile 5, 5, 0x400, FALSE
+	return
+
+TrioMirror_Curtain:
+	playse SE_M_REFLECT
+	msgbox TrioMirror_CurtainText, MSGBOX_DEFAULT
+	closemessage
+	return
+
+TrioMirror_Ceremony:
+	closemessage
+	setmetatile 2, 5, 0x404, FALSE
+	setmetatile 8, 5, 0x404, FALSE
+	setmetatile 5, 5, 0x404, FALSE
+	special DrawWholeMapView
+	delay 12
+	setmetatile 2, 5, 0x400, FALSE
+	playse SE_PIN	special DrawWholeMapView
+	delay 18
+	setmetatile 8, 5, 0x400, FALSE
+	playse SE_BALL_OPEN	special DrawWholeMapView
+	delay 18
+	setmetatile 5, 5, 0x400, FALSE
+	playse SE_M_REFLECT	special DrawWholeMapView
+	delay 18
+	msgbox TrioMirror_CeremonyText, MSGBOX_DEFAULT
+	closemessage
+	return
+TrioMirror_CurtainText:
+	.string "THE LOOKING GLASS BALL\pThree tails. Three\nperfect reflections.\pSomewhere in the glass, a\nlittle paw taps twice.$"
+TrioMirror_CeremonyText:
+	.string "The glass goes dark.\pTap. Tap.\pThree blue flames bow to\nthe only cat who stayed.$"
+TrioMirror_FinaleText:
+	.string "The glass clears. For a\nmoment, all you see is\pyourself.\pThen three little faces\nsqueeze into the frame.$"

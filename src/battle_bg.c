@@ -682,32 +682,50 @@ static u16 EchoBattleMap(void)
     return ((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum;
 }
 
-// Grade the three background banks only. The party, UI and battle rules
-// retain their normal colors and mechanics, including after a menu redraw.
-static void LoadEchoAwarePalette(u16 environment)
+// The first 16 KiB are 4bpp tiles, followed by the two screen blocks
+// and 48 colors. Stay below BG0's screen base at block 24.
+static const u32 *GetEchoCourtArt(void)
 {
-    const u16 *source = gBattleEnvironmentInfo[environment].palette;
-    u16 colors[48];
-    u16 tint;
+    static const u32 woods[] = INCBIN_U32("graphics/trio_echo/EchoWoods.battle.bin");
+    static const u32 mirrors[] = INCBIN_U32("graphics/trio_echo/MirrorHouse.battle.bin");
+    static const u32 trail[] = INCBIN_U32("graphics/trio_echo/LanternTrail.battle.bin");
     switch (EchoBattleMap())
     {
-    case MAP_TRIO_ECHO_WOODS: tint = RGB(31, 9, 23); break;
-    case MAP_TRIO_MIRROR_HOUSE: tint = RGB(17, 5, 31); break;
-    case MAP_TRIO_LANTERN_TRAIL: tint = RGB(31, 18, 3); break;
-    default:
-        LoadPalette(source, BG_PLTT_ID(2), sizeof(colors));
-        return;
+    case MAP_TRIO_ECHO_WOODS: return woods;
+    case MAP_TRIO_MIRROR_HOUSE: return mirrors;
+    case MAP_TRIO_LANTERN_TRAIL: return trail;
+    default: return NULL;
     }
-    for (u32 i = 0; i < ARRAY_COUNT(colors); i++)
+}
+
+static void LoadCourtTiles(u16 environment)
+{
+    const u32 *art = GetEchoCourtArt();
+    if (art != NULL)
+        CpuFastCopy(art, (void *)BG_CHAR_ADDR(2), 0x4000);
+    else
+        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tileset, (void *)BG_CHAR_ADDR(2));
+}
+
+static void LoadCourtMap(u16 environment)
+{
+    const u32 *art = GetEchoCourtArt();
+    if (art != NULL)
+        CpuFastCopy(art + 4096, (void *)BG_SCREEN_ADDR(26), 0x1000);
+    else
+        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tilemap, (void *)BG_SCREEN_ADDR(26));
+}
+
+static void LoadEchoAwarePalette(u16 environment)
+{
+    const u32 *art = GetEchoCourtArt();
+    if (art != NULL)
+        LoadPalette(art + 5120, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
+    else
     {
-        u16 c = source[i];
-        u32 r = GET_R(c), g = GET_G(c), b = GET_B(c);
-        u32 light = (r + 2 * g + b) / 4;
-        colors[i] = RGB((2 * r + light + GET_R(tint)) / 4,
-                        (2 * g + light + GET_G(tint)) / 4,
-                        (2 * b + light + GET_B(tint)) / 4);
+        LoadPalette(gBattleEnvironmentInfo[environment].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
+        TimeMixBattleBgPalette(FALSE);
     }
-    LoadPalette(colors, BG_PLTT_ID(2), sizeof(colors));
 }
 
 // Loads the initial battle environment.
@@ -716,10 +734,9 @@ static void LoadBattleEnvironmentGfx(u16 environment)
     if (environment >= NELEMS(gBattleEnvironmentInfo))
         environment = BATTLE_ENVIRONMENT_PLAIN;  // If higher than the number of entries in gBattleEnvironmentInfo, use the default.
     // Copy to bg3
-    DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tileset, (void *)(BG_CHAR_ADDR(2)));
-    DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tilemap, (void *)(BG_SCREEN_ADDR(26)));
+    LoadCourtTiles(environment);
+    LoadCourtMap(environment);
     LoadEchoAwarePalette(environment);
-    TimeMixBattleBgPalette(FALSE);
 }
 
 // Loads the entry associated with the battle environment.
@@ -1234,14 +1251,13 @@ bool8 LoadChosenBattleElement(u8 caseId)
         LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         break;
     case 3:
-        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].background.tileset, (void *)(BG_CHAR_ADDR(2)));
+        LoadCourtTiles(GetBattleEnvironmentOverride());
         break;
     case 4:
-        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].background.tilemap, (void *)(BG_SCREEN_ADDR(26)));
+        LoadCourtMap(GetBattleEnvironmentOverride());
         break;
     case 5:
         LoadEchoAwarePalette(GetBattleEnvironmentOverride());
-        TimeMixBattleBgPalette(FALSE);
         break;
     case 6:
         LoadBattleMenuWindowGfx();

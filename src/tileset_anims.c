@@ -1683,3 +1683,23 @@ static void BlendAnimPalette_BattleDome_FloorLightsNoBlend(u16 timer)
             sSecondaryTilesetAnimCallback = NULL;
     }
 }
+
+// One 16x16 ornament shared by the whole court. No OAM or field-effect slots.
+static void AnimateTrioCourt(u16 timer)
+{
+    static const u8 frames[] = {0, 1, 2, 3, 2, 1};
+    if ((timer & 7) == 0)
+    {
+        const u32 *tiles = gMapHeader.mapLayout->secondaryTileset->tiles;
+        AppendTilesetAnimToBuffer((const u16 *)(tiles + frames[timer >> 3] * 32),
+                                 (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(NUM_TILES_IN_PRIMARY)),
+                                 4 * TILE_SIZE_4BPP);
+    }
+}
+
+void InitTilesetAnim_TrioCourt(void)
+{
+    sSecondaryTilesetAnimCounter = 0;
+    sSecondaryTilesetAnimCounterMax = 48;
+    sSecondaryTilesetAnimCallback = AnimateTrioCourt;
+}

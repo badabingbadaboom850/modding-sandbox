@@ -83,6 +83,7 @@ TrioRift_Echo1::
 	waitmoncry
 	msgbox TrioRift_Answer1Text, MSGBOX_DEFAULT
 	setvar VAR_TRIO_RIFT_RIKO_STATE, 1
+	playse SE_M_MOONLIGHT
 	call TrioRift_Open1
 	special DrawWholeMapView
 	goto TrioRift_End
@@ -99,6 +100,7 @@ TrioRift_Echo2::
 	waitmoncry
 	msgbox TrioRift_Answer2Text, MSGBOX_DEFAULT
 	setvar VAR_TRIO_RIFT_RIKO_STATE, 2
+	playse SE_M_MOONLIGHT
 	call TrioRift_Open2
 	special DrawWholeMapView
 	goto TrioRift_End
@@ -115,6 +117,7 @@ TrioRift_Echo3::
 	waitmoncry
 	msgbox TrioRift_Answer3Text, MSGBOX_DEFAULT
 	setvar VAR_TRIO_RIFT_RIKO_STATE, 3
+	playse SE_M_MOONLIGHT
 	call TrioRift_Open3
 	special DrawWholeMapView
 	goto TrioRift_End
@@ -131,6 +134,7 @@ TrioRift_Open2:
 	setmetatile 12, 17, 0x40C, FALSE
 	return
 TrioRift_Open3:
+	call TrioRift_Restore
 	setmetatile 11, 8, 0x40C, FALSE
 	setmetatile 12, 8, 0x40C, FALSE
 	setmetatile 11, 9, 0x40C, FALSE
@@ -153,6 +157,7 @@ TrioRift_Guardian::
 	msgbox TrioRift_GuardianText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioRift_End
 TrioRift_Fight:
+	call_if_eq VAR_TRIO_RIFT_RIKO_STATE, 3, TrioRift_Ceremony
 	setvar VAR_0x8004, SPECIES_RIKO_ECHO
 	specialvar VAR_RESULT, PrepareTrioSpiritTrial
 	goto_if_eq VAR_RESULT, FALSE, TrioRift_Missing
@@ -165,6 +170,8 @@ TrioRift_Fight:
 	goto_if_set FLAG_TRIO_RIFT_COURAGE_RECEIVED, TrioRift_PracticeEnd
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, TrioRift_Retry
 	setvar VAR_TRIO_RIFT_RIKO_STATE, 4
+	playse SE_SHINY
+	msgbox TrioRift_FinaleText, MSGBOX_DEFAULT
 TrioRift_Victory:
 	msgbox TrioRift_VictoryText, MSGBOX_DEFAULT
 	goto_if_set FLAG_TRIO_RIFT_COURAGE_RECEIVED, TrioRift_End
@@ -297,12 +304,15 @@ TrioRift_OfferReturn:
 TrioRift_WarpNext:
 	goto_if_eq VAR_0x8007, 1, TrioRift_WarpMirror
 	goto_if_eq VAR_0x8007, 2, TrioRift_WarpLantern
+	call_if_eq VAR_TRIO_RIFT_RIKO_STATE, 0, TrioRift_Curtain
 	warp MAP_TRIO_ECHO_WOODS, 12, 27
 	return
 TrioRift_WarpMirror:
+	call_if_eq VAR_TRIO_RIFT_BIJUU_STATE, 0, TrioMirror_Curtain
 	warp MAP_TRIO_MIRROR_HOUSE, 4, 7
 	return
 TrioRift_WarpLantern:
+	call_if_eq VAR_TRIO_RIFT_PENNY_STATE, 0, TrioLantern_Curtain
 	warp MAP_TRIO_LANTERN_TRAIL, 12, 27
 	return
 TrioRift_RevisitEchoText:
@@ -378,4 +388,51 @@ TrioEchoWoods_SecretEast::
 
 TrioEchoWoods_SecretEastText:
 	.string "The east stone says: Let\nthe little voice finish.\pPenny has signed it with\na paw.$"
+
+TrioRift_Restore:
+	setmetatile 8, 7, 0x400, FALSE
+	setmetatile 15, 7, 0x400, FALSE
+	setmetatile 8, 5, 0x400, FALSE
+	setmetatile 15, 5, 0x400, FALSE
+	setmetatile 8, 3, 0x400, FALSE
+	setmetatile 15, 3, 0x400, FALSE
+	return
+
+TrioRift_Curtain:
+	playse SE_M_MOONLIGHT
+	msgbox TrioRift_CurtainText, MSGBOX_DEFAULT
+	closemessage
+	return
+
+TrioRift_Ceremony:
+	closemessage
+	setmetatile 8, 7, 0x404, FALSE
+	setmetatile 15, 7, 0x404, FALSE
+	setmetatile 8, 5, 0x404, FALSE
+	setmetatile 15, 5, 0x404, FALSE
+	setmetatile 8, 3, 0x404, FALSE
+	setmetatile 15, 3, 0x404, FALSE
+	special DrawWholeMapView
+	delay 12
+	setmetatile 8, 7, 0x400, FALSE
+	setmetatile 15, 7, 0x400, FALSE
+	playse SE_PIN	special DrawWholeMapView
+	delay 18
+	setmetatile 8, 5, 0x400, FALSE
+	setmetatile 15, 5, 0x400, FALSE
+	playse SE_BALL_OPEN	special DrawWholeMapView
+	delay 18
+	setmetatile 8, 3, 0x400, FALSE
+	setmetatile 15, 3, 0x400, FALSE
+	playse SE_M_MOONLIGHT	special DrawWholeMapView
+	delay 18
+	msgbox TrioRift_CeremonyText, MSGBOX_DEFAULT
+	closemessage
+	return
+TrioRift_CurtainText:
+	.string "THE COURT OF TWO VOICES\pOne bark shakes a hundred\npetals loose.\pA second bark comes from\ninside the moon.$"
+TrioRift_CeremonyText:
+	.string "Riko: I go first.\pEcho: No, I go first.\pThey look at Penny.\pPenny sneezes. The whole\ncourt lights up.$"
+TrioRift_FinaleText:
+	.string "The two voices finally\nsing one note.\pOne pink petal lands on\neach of your girls.$"
 `

@@ -10343,7 +10343,7 @@
       "width": 24,
       "height": 30,
       "primary_tileset": "gTileset_Johto_General",
-      "secondary_tileset": "gTileset_NationalPark",
+      "secondary_tileset": "gTileset_TrioEchoWoods",
       "border_filepath": "data/layouts/TrioEchoWoods/border.bin",
       "blockdata_filepath": "data/layouts/TrioEchoWoods/map.bin"
     },
@@ -10353,7 +10353,7 @@
       "width": 13,
       "height": 10,
       "primary_tileset": "gTileset_Johto_Building",
-      "secondary_tileset": "gTileset_House_Lab",
+      "secondary_tileset": "gTileset_TrioMirrorHouse",
       "border_filepath": "data/layouts/TrioMirrorHouse/border.bin",
       "blockdata_filepath": "data/layouts/TrioMirrorHouse/map.bin"
     },
@@ -10363,7 +10363,7 @@
       "width": 24,
       "height": 30,
       "primary_tileset": "gTileset_Johto_General",
-      "secondary_tileset": "gTileset_NationalPark",
+      "secondary_tileset": "gTileset_TrioLanternTrail",
       "border_filepath": "data/layouts/TrioLanternTrail/border.bin",
       "blockdata_filepath": "data/layouts/TrioLanternTrail/map.bin"
     },

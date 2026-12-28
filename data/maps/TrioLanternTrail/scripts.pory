@@ -21,6 +21,7 @@ TrioLantern_Entrance::
 	msgbox TrioLantern_OfferText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioLantern_End
 	closemessage
+	call_if_eq VAR_TRIO_RIFT_PENNY_STATE, 0, TrioLantern_Curtain
 	warp MAP_TRIO_LANTERN_TRAIL, 12, 27
 	waitstate
 	goto TrioLantern_End
@@ -89,6 +90,7 @@ TrioLantern_Light1::
 	waitmoncry
 	msgbox TrioLantern_Answer1Text, MSGBOX_DEFAULT
 	setvar VAR_TRIO_RIFT_PENNY_STATE, 1
+	playse SE_M_HEAL_BELL
 	call TrioLantern_Open1
 	special DrawWholeMapView
 	animateflash 3
@@ -107,6 +109,7 @@ TrioLantern_Light2::
 	waitmoncry
 	msgbox TrioLantern_Answer2Text, MSGBOX_DEFAULT
 	setvar VAR_TRIO_RIFT_PENNY_STATE, 2
+	playse SE_M_HEAL_BELL
 	call TrioLantern_Open2
 	special DrawWholeMapView
 	animateflash 2
@@ -125,6 +128,7 @@ TrioLantern_Light3::
 	waitmoncry
 	msgbox TrioLantern_Answer3Text, MSGBOX_DEFAULT
 	setvar VAR_TRIO_RIFT_PENNY_STATE, 3
+	playse SE_M_HEAL_BELL
 	call TrioLantern_Open3
 	special DrawWholeMapView
 	animateflash 0
@@ -143,6 +147,7 @@ TrioLantern_Open2:
 	setmetatile 12, 17, 0x40C, FALSE
 	return
 TrioLantern_Open3:
+	call TrioLantern_Restore
 	setmetatile 11, 8, 0x40C, FALSE
 	setmetatile 12, 8, 0x40C, FALSE
 	setmetatile 11, 9, 0x40C, FALSE
@@ -165,6 +170,7 @@ TrioLantern_Guardian::
 	msgbox TrioLantern_GuardianText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioLantern_End
 TrioLantern_Fight:
+	call_if_eq VAR_TRIO_RIFT_PENNY_STATE, 3, TrioLantern_Ceremony
 	setvar VAR_0x8004, SPECIES_PENNY_BRAVE
 	specialvar VAR_RESULT, PrepareTrioSpiritTrial
 	goto_if_eq VAR_RESULT, FALSE, TrioLantern_Missing
@@ -177,6 +183,8 @@ TrioLantern_Fight:
 	goto_if_set FLAG_TRIO_RIFT_BRAVERY_RECEIVED, TrioLantern_PracticeEnd
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, TrioLantern_Retry
 	setvar VAR_TRIO_RIFT_PENNY_STATE, 4
+	playse SE_SHINY
+	msgbox TrioLantern_FinaleText, MSGBOX_DEFAULT
 TrioLantern_Victory:
 	msgbox TrioLantern_VictoryText, MSGBOX_DEFAULT
 	goto_if_set FLAG_TRIO_RIFT_BRAVERY_RECEIVED, TrioLantern_End
@@ -317,4 +325,51 @@ TrioLanternTrail_SecretHill::
 
 TrioLanternTrail_SecretHillText:
 	.string "A note from Scott: I left\nthe porch light on. Take\pas long as you need.$"
+
+TrioLantern_Restore:
+	setmetatile 8, 7, 0x400, FALSE
+	setmetatile 15, 7, 0x400, FALSE
+	setmetatile 8, 5, 0x400, FALSE
+	setmetatile 15, 5, 0x400, FALSE
+	setmetatile 8, 3, 0x400, FALSE
+	setmetatile 15, 3, 0x400, FALSE
+	return
+
+TrioLantern_Curtain:
+	playse SE_M_HEAL_BELL
+	msgbox TrioLantern_CurtainText, MSGBOX_DEFAULT
+	closemessage
+	return
+
+TrioLantern_Ceremony:
+	closemessage
+	setmetatile 8, 7, 0x404, FALSE
+	setmetatile 15, 7, 0x404, FALSE
+	setmetatile 8, 5, 0x404, FALSE
+	setmetatile 15, 5, 0x404, FALSE
+	setmetatile 8, 3, 0x404, FALSE
+	setmetatile 15, 3, 0x404, FALSE
+	special DrawWholeMapView
+	delay 12
+	setmetatile 8, 7, 0x400, FALSE
+	setmetatile 15, 7, 0x400, FALSE
+	playse SE_PIN	special DrawWholeMapView
+	delay 18
+	setmetatile 8, 5, 0x400, FALSE
+	setmetatile 15, 5, 0x400, FALSE
+	playse SE_BALL_OPEN	special DrawWholeMapView
+	delay 18
+	setmetatile 8, 3, 0x400, FALSE
+	setmetatile 15, 3, 0x400, FALSE
+	playse SE_M_HEAL_BELL	special DrawWholeMapView
+	delay 18
+	msgbox TrioLantern_CeremonyText, MSGBOX_DEFAULT
+	closemessage
+	return
+TrioLantern_CurtainText:
+	.string "THE LIGHT LEFT ON\pA small house waits at\nthe top of the hill.\pSomeone left a light on\nfor Penny.$"
+TrioLantern_CeremonyText:
+	.string "Penny puts the lantern\ndown and looks up at you.\pThis time you follow her.\nOne by one, the porch\plights come on.$"
+TrioLantern_FinaleText:
+	.string "A lamp in the window. A\nwarm patch on the rug.\pPenny curls up there.\nHome was never very far.$"
 `

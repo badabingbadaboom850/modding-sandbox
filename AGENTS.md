@@ -1709,3 +1709,12 @@ Scenic save copy cleared Eusine, walked away, saved, reset and continued at
 Lantern Trail now uses 5B brick instead of 2D, whose canopy layer hid
 the player and lanterns. The outdoor walkable-tile test checks that layer.
 Verified all three light interactions with visible actors in mGBA.
+
+## Echo ceremonies
+Keep PR2 draft. The three maps now have dedicated secondary tilesets, with
+the same collision, exit, puzzle and save contracts. Run node tools/rift/paint_echo.cjs
+from root to render the native banks. Each field bank has 384 tiles, 16 palettes
+and 96 three-layer metatiles. Frames at offsets 0..3 animate tile 0 without
+allocating sprites. Gate 12 is walkable. Battle banks use BG3 character block 2
+and screen blocks 26/27 only. No borrowed NPC state, progress or item IDs.
+The ceremony plays on a first challenge or retry. A pending claim skips it.
