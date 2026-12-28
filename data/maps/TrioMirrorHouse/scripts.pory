@@ -243,13 +243,16 @@ TrioMirror_Ceremony:
 	special DrawWholeMapView
 	delay 12
 	setmetatile 2, 5, 0x400, FALSE
-	playse SE_PIN	special DrawWholeMapView
+	playse SE_PIN
+	special DrawWholeMapView
 	delay 18
 	setmetatile 8, 5, 0x400, FALSE
-	playse SE_BALL_OPEN	special DrawWholeMapView
+	playse SE_BALL_OPEN
+	special DrawWholeMapView
 	delay 18
 	setmetatile 5, 5, 0x400, FALSE
-	playse SE_M_REFLECT	special DrawWholeMapView
+	playse SE_M_REFLECT
+	special DrawWholeMapView
 	delay 18
 	msgbox TrioMirror_CeremonyText, MSGBOX_DEFAULT
 	closemessage

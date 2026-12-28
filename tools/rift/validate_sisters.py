@@ -3,7 +3,7 @@
 import unittest,json,struct,collections,subprocess,re
 from pathlib import Path
 from PIL import Image
-from validate_rift import Run,ROOT,S,LABELS
+from validate_rift import Run,ROOT,S,LABELS,assert_court_layouts
 B='VAR_TRIO_RIFT_BIJUU_STATE';P='VAR_TRIO_RIFT_PENNY_STATE'
 C='FLAG_TRIO_RIFT_COURAGE_RECEIVED';F='FLAG_TRIO_RIFT_FIRE_RECEIVED';V='FLAG_TRIO_RIFT_BRAVERY_RECEIVED'
 def run_at(key,state=0,**kwargs):
@@ -81,11 +81,11 @@ class Sisters(unittest.TestCase):
    r=Run();r.locked=True;r.run(label);self.assertTrue(r.locked);self.assertEqual(r.gifts,0)
  def test_map_reachability_and_stable_original_ids(self):
   layouts=json.loads((ROOT/'data/layouts/layouts.json').read_text())['layouts'];groups=json.loads((ROOT/'data/maps/map_groups.json').read_text())
-  old=json.loads(subprocess.check_output(['git','show','3dd224e0:data/layouts/layouts.json'],cwd=ROOT,text=True));self.assertEqual(layouts[:len(old['layouts'])],old['layouts'])
-  old=json.loads(subprocess.check_output(['git','show','3dd224e0:data/maps/map_groups.json'],cwd=ROOT,text=True));old['gMapGroup_IndoorGoldenrod']+=['TrioMirrorHouse','TrioLanternTrail'];old['gMapGroup_IndoorOlivine'].append('TrioGarden');old['gMapGroup_IndoorNewBark'].append('RikoSpiritCavern');old['gMapGroup_IndoorVermilion'].append('TrioGreedentCafe');self.assertEqual(groups,old)
+  assert_court_layouts(self,layouts,groups)
   for name,entry,width,stage in [('TrioMirrorHouse',(4,7),13,0),('TrioLanternTrail',(12,27),24,3)]:
    m=json.loads((ROOT/f'data/maps/{name}/map.json').read_text());l=next(v for v in layouts if v['id']==m['layout']);blocks=list(struct.unpack('<%dH'%(l['width']*l['height']),(ROOT/l['blockdata_filepath']).read_bytes()))
-   if name=='TrioLanternTrail':blocks=run_at(P,stage).run('TrioLantern_Load').blocks
+   if name=='TrioLanternTrail':
+    r=run_at(P,stage);r.blocks=blocks;blocks=r.run('TrioLantern_Load').blocks
    occupied={(o['x'],o['y']) for o in m['object_events']};self.assertEqual(len(occupied),len(m['object_events']));self.assertLessEqual(len(occupied)+2,16)
    seen={entry};q=collections.deque(seen)
    while q:
@@ -98,7 +98,7 @@ class Sisters(unittest.TestCase):
    if name=='TrioMirrorHouse':
     attrs=(ROOT/'data/tilesets/primary/johto_building/metatile_attributes.bin').read_bytes();self.assertEqual(struct.unpack_from('<H',attrs,0xe7*2)[0]&255,0x65)
   for name in ['EcruteakCity_PokemonCenter','OlivineCity_PokemonCenter']:
-   m=json.loads((ROOT/f'data/maps/{name}/map.json').read_text());old=json.loads(subprocess.check_output(['git','show','3dd224e0:data/maps/'+name+'/map.json'],cwd=ROOT,text=True));self.assertEqual(m['object_events'][:-1],old['object_events']);self.assertEqual(m['warp_events'],old['warp_events'])
+   m=json.loads((ROOT/f'data/maps/{name}/map.json').read_text());old=json.loads(subprocess.check_output(['git','show','bd24a81c305ea65098a59adf2c0ba954655e6172:data/maps/'+name+'/map.json'],cwd=ROOT,text=True));self.assertEqual(m['object_events'],old['object_events']);self.assertEqual(m['warp_events'],old['warp_events'])
  def test_authoring_and_registered_scripts(self):
   for name in ['TrioMirrorHouse','TrioLanternTrail']:
    s=(ROOT/f'data/maps/{name}/scripts.inc').read_text();self.assertEqual((ROOT/f'data/maps/{name}/scripts.pory').read_text().split('`',1)[1].rsplit('`',1)[0].strip(),s.strip())

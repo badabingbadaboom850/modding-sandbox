@@ -359,15 +359,18 @@ TrioLantern_Ceremony:
 	delay 12
 	setmetatile 8, 7, 0x400, FALSE
 	setmetatile 15, 7, 0x400, FALSE
-	playse SE_PIN	special DrawWholeMapView
+	playse SE_PIN
+	special DrawWholeMapView
 	delay 18
 	setmetatile 8, 5, 0x400, FALSE
 	setmetatile 15, 5, 0x400, FALSE
-	playse SE_BALL_OPEN	special DrawWholeMapView
+	playse SE_BALL_OPEN
+	special DrawWholeMapView
 	delay 18
 	setmetatile 8, 3, 0x400, FALSE
 	setmetatile 15, 3, 0x400, FALSE
-	playse SE_M_HEAL_BELL	special DrawWholeMapView
+	playse SE_M_HEAL_BELL
+	special DrawWholeMapView
 	delay 18
 	msgbox TrioLantern_CeremonyText, MSGBOX_DEFAULT
 	closemessage

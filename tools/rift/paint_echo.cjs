@@ -171,6 +171,13 @@ function field(){
    for(let x of [9,14])for(let k=0;k<6;k++)put(x,y+k,k%3?8:0)
    for(let x=6;x<=17;x++)put(x,y+3,(x%3===0)?13:12)
   }
+  if(n===2)for(let [sx,sy] of [[7,21],[17,13]]){
+   for(let j=-3;j<=2;j++){
+    let u=11.5+(sx-11.5)*Math.cos(j*.51);
+    for(let x=6;x<18;x++)put(x,sy+j,Math.abs(x-u)<1.3?12:(x===11||x===12)?6:Math.abs(x-u)<2.4?7:6);
+   }
+   for(let a of [-1,1])put(sx+2*a,sy,0);
+  }
   for(let y of [26,21,13])for(let x of [8,15])put(x,y,0)
   for(let [x,y] of n===0?[[5,17],[18,9]]:[[4,17],[19,9]])put(x,y,9)
   stamp(8,0,8,3,44);stamp(9,3,6,4,20)

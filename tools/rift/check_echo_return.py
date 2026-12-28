@@ -28,8 +28,7 @@ for area, prefix, girl, charm, start in [
         r = Run()
         r.blocks = list(struct.unpack(f'<{w*h}H', raw))
         r.vars[key] = state
-        if w in (13,24):
-            r.run(prefix + '_Load')
+        r.run(prefix + '_Load')
         seen = {start}
         todo = deque(seen)
         while todo:

@@ -33,7 +33,10 @@ class Run:
     pc=stack.pop();continue
    if op in ('lockall','lock'):self.locked=True;continue
    if op in ('releaseall','release'):self.locked=False;continue
-   if op in ('delay','playse','faceplayer','closemessage','waitstate','playmoncry','waitmoncry'):continue
+   if op in ('delay','playse'):
+    assert len(args.split())==1, args
+    continue
+   if op in ('faceplayer','closemessage','waitstate','playmoncry','waitmoncry'):continue
    if op in ('setflashlevel','animateflash'):self.flash=self.value(a[0]);continue
    if op=='msgbox':
     self.text.append(a[0])
@@ -74,6 +77,17 @@ class Run:
     if not(0<=nx<24 and 0<=ny<30):continue
     if (nx,ny) not in occupied and (nx,ny) not in seen and not(self.blocks[ny*24+nx]&0x800):seen.add((nx,ny));q.append((nx,ny))
   return seen
+def assert_court_layouts(test, layouts, groups):
+ # Last shipped solo ROM. All released IDs must remain stable.
+ def previous(path):
+  return json.loads(subprocess.check_output(['git','show','bd24a81c305ea65098a59adf2c0ba954655e6172:'+path],cwd=ROOT,text=True))
+ old=previous('data/layouts/layouts.json')['layouts']
+ for layout in old:
+  if layout['name'] in ('TrioEchoWoods_Layout','TrioMirrorHouse_Layout','TrioLanternTrail_Layout'):
+   layout['secondary_tileset']='gTileset_'+layout['name'].split('_')[0]
+ test.assertEqual(layouts[:len(old)],old)
+ for name,ids in previous('data/maps/map_groups.json').items():
+  test.assertEqual(groups[name][:len(ids)],ids)
 class Checks(unittest.TestCase):
  def test_entry_and_decline_existing_save(self):
   for flags,girls in [((),True),(('FLAG_TRIO_FESTIVAL_PICNIC',),False)]:
@@ -119,24 +133,21 @@ class Checks(unittest.TestCase):
   r=Run(4);r.locked=True;r.run('ReadMemory').run('Checklist');self.assertTrue(r.locked);self.assertEqual(r.vars[STATE],4)
  def test_geometry_assets_and_original_ids(self):
   layouts=json.loads((ROOT/'data/layouts/layouts.json').read_text())['layouts'];groups=json.loads((ROOT/'data/maps/map_groups.json').read_text())
-  for path,current in [('data/layouts/layouts.json',layouts),('data/maps/map_groups.json',groups)]:
-   old=json.loads(subprocess.check_output(['git','show','0a22e000:'+path],cwd=ROOT,text=True))
-   if isinstance(current,list):self.assertEqual(current[:len(old['layouts'])],old['layouts'])
-   else:
-    expected={k:list(v) if isinstance(v,list) else v for k,v in old.items()};expected['gMapGroup_IndoorGoldenrod'].extend(['TrioEchoWoods','TrioMirrorHouse','TrioLanternTrail']);expected['gMapGroup_IndoorOlivine'].append('TrioGarden');expected['gMapGroup_IndoorNewBark'].append('RikoSpiritCavern');expected['gMapGroup_IndoorVermilion'].append('TrioGreedentCafe');self.assertEqual(current,expected)
+  assert_court_layouts(self, layouts, groups)
   self.assertLessEqual(len(MAP['object_events'])+2,16)
   # Actual south-arrow warp behavior is required for automatic step exits.
   for warp in MAP['warp_events']:
    v=BASE[warp['y']*24+warp['x']];self.assertEqual(v&0x7ff,0x1de)
    self.assertEqual(warp['dest_map'],'MAP_GOLDENROD_CITY_POKEMON_CENTER')
-  attrs=[(ROOT/f'data/tilesets/{p}/metatile_attributes.bin').read_bytes() for p in ['primary/johto_general','secondary/national_park']]
+  self.assertIn('sTrioCourtAttributes[1024] = {0}',(ROOT/'src/data/tilesets/headers.h').read_text())
+  attrs=[(ROOT/'data/tilesets/primary/johto_general/metatile_attributes.bin').read_bytes(),bytes(96*2)]
   for state in range(6):
    r=Run(state).run('Load')
    for index,v in enumerate(r.blocks):
     tile=v&0x7ff;self.assertLess((tile%1024)*2+1,len(attrs[tile>=1024]))
     if not(v&0x800) and index not in (28*24+11,28*24+12):self.assertIn(struct.unpack_from('<H',attrs[tile>=1024],(tile%1024)*2)[0]&255,(0,3))
   center=json.loads((ROOT/'data/maps/GoldenrodCity_PokemonCenter/map.json').read_text());layout=next(l for l in layouts if l['id']==center['layout']);blocks=struct.unpack('<%dH'%(layout['width']*layout['height']),(ROOT/layout['blockdata_filepath']).read_bytes());self.assertFalse(blocks[6*layout['width']+10]&0x800)
-  old=json.loads(subprocess.check_output(['git','show','0a22e000:data/maps/GoldenrodCity_PokemonCenter/map.json'],cwd=ROOT,text=True));self.assertEqual(center['object_events'],old['object_events']);self.assertEqual(center['warp_events'],old['warp_events'])
+  old=json.loads(subprocess.check_output(['git','show','bd24a81c305ea65098a59adf2c0ba954655e6172:data/maps/GoldenrodCity_PokemonCenter/map.json'],cwd=ROOT,text=True));self.assertEqual(center['object_events'],old['object_events']);self.assertEqual(center['warp_events'],old['warp_events'])
  def test_source_authoring_and_safe_lifecycle(self):
   self.assertEqual((ROOT/'data/maps/TrioEchoWoods/scripts.pory').read_text().split('`',1)[1].rsplit('`',1)[0].strip(),ECHO_S.strip())
   for name in re.findall(r'\bTrioRift_\w+\b',S):self.assertIn(name,LABELS)
