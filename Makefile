@@ -109,7 +109,8 @@ ELF_NAME := $(ROM_NAME:.gba=.elf)
 MAP_NAME := $(ROM_NAME:.gba=.map)
 TESTELF = $(ROM_NAME:.gba=-test.elf)
 HEADLESSELF = $(ROM_NAME:.gba=-test-headless.elf)
-TEST_SHARDS ?= 3
+# Keep the instrumented test payloads below the fixed DACS slot.
+TEST_SHARDS ?= 5
 
 # Pick our active variables
 ROM := $(ROM_NAME)
