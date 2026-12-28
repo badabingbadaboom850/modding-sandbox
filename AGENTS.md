@@ -1672,3 +1672,11 @@ Action Arena, seasonal maps), not because this change alters map/layout IDs.
 Production ROM compiles. Rendered libmGBA with a scratch-only warp fixture and
 copy of user's save verifies the Cianwood guide, dialogue and accepted travel to Echo Woods. Original
 uploaded save remains untouched. Keep PR2 draft and unmerged.
+
+## Party recognition and cosmetic headroom
+Every exact costume check must branch before the next check overwrites VAR_RESULT.
+Run python tools/rift/check_party.py for the actual shared party gate including
+missing members. Nine transient grass, splash, dust and ripple effects skip
+allocation with eight or fewer free slots and balance their active-list entry.
+Do not apply this to required actors or scripted effects. No save ABI changes.
+The complete Cianwood post-Eusine replay is still a separate emulator check.
