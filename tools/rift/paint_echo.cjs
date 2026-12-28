@@ -246,16 +246,70 @@ function sky(cx,h){
    for(let j=0;j<15;j++)rect(x-7+j/2,y+j,15-j,1,8);
    rect(x-5,y,11,1,11)
   }
+ }else if(n===6){
+  // Mind. A suspended clock with an open eye in place of hands.
+  let y=29;
+  for(let i=0;i<6;i++)ring(cx,y,27+i*8,16+i*3,i%2?4:9);
+  for(let x of [25,61,82,161,212]){
+   for(let j=0;j<36;j+=6)ring(x,j,2,3,5);
+   let r=x===82?11:7;oval(x,43,r,r,2);ring(x,43,r,r,14);
+   line(x,43,x+3,39,12);line(x,43,x-2,43,11);star(x,43,14,1)
+  }
+  oval(cx,y,26,26,1);
+  for(let r of [26,24,19])ring(cx,y,r,r,14);
+  for(let i=0;i<24;i++){let a=i*Math.PI/12;star(cx+22*Math.cos(a),y+22*Math.sin(a),i%2?5:15,i%2?0:1)}
+  for(let j=-17;j<=17;j++){
+   let v=Math.round(10*Math.cos(j*Math.PI/34));rect(cx+j,y-v,1,v*2+1,12);dot(cx+j,y-v,14)
+  }
+  oval(cx,y,10,10,5);oval(cx,y,7,8,9);oval(cx,y,2,8,1);star(cx-4,y-4,15);
+  for(let i=0;i<5;i++)ring(cx,h-3,13+9*i,2+i,i%2?6:11)
+ }else if(n===7){
+  // Body. A fractured sun above two lava flows.
+  for(let r of [27,22,18])oval(cx,31,r,r,r===27?4:r===22?6:15);
+  for(let i=0;i<25;i++)rect(cx-27,30+rng(16),55,1,rng(2)?6:14);
+  for(let x=0;x<W;x++){
+   let d=Math.abs(x-cx),j=Math.floor(54-Math.min(33,d*.95)+Math.sin(x*.24)*5+rng(6));
+   rect(x,j,1,h-j,2);
+   for(let t=0;t<4;t++)dot(x,j+t,6-t);
+   if(d>44)rect(x,j+6,1,h-j,1);
+  }
+  for(let k of [-1,1]){
+   for(let i=0;i<36;i++){
+    let x=cx+k*(42-i*.61+Math.sin(i*.39)*3);
+    rect(x-5,26+i,10,1,5);rect(x-2,26+i,4,1,14);dot(x,26+i,15)
+   }
+   for(let i=0;i<48;i++){
+    let x=cx+k*(47+rng(49)),y=21+rng(35);line(x,y,x+3,y-5,5);dot(x,y,15)
+   }
+  }
+  for(let x=0;x<W;x+=6)oval(x,h-rng(4),6,4,3)
+ }else if(n===8){
+  // Soul. Cascades under two wings of light.
+  for(let x=0;x<W;x++){
+   let y=24+Math.sin(x*.053)*11;
+   rect(x,y,1,h-y,3);
+   if(Math.abs(x-cx)>24)rect(x,y,1,48,[4,5,6,3][rng(4)]);
+   for(let i=0;i<5;i++)dot(x,y+i,6);
+  }
+  for(let x=0;x<W;x+=5)oval(x,59-rng(5),8,5,6);
+  for(let k of [-1,1])for(let j=0;j<7;j++){
+   let x=cx+k*(42-3*j),y=3+j*7;
+   for(let i=0;i<6;i++)line(cx+8*k,34+j*2-i,x,y,i===5?15:i===0?9:7);
+   star(x,y,12,1)
+  }
+  oval(cx,30,11,16,10);ring(cx,30,11,16,12);
+  for(let y=-12;y<=12;y++){let r=Math.floor((12-Math.abs(y))*.58);rect(cx-r,30+y,r*2+1,1,15)}
+  ring(cx,10,13,4,15);star(cx,30,6,3)
  }else{
   for(let j=0;j<4;j++)for(let x=0;x<W;x++){
    let y=h-13+j*5+Math.sin(x*.038+j*3)*7+Math.cos(x*.12+j)*4;
    rect(x,y,1,30,[5,4,3,1][j])
   }
   let cy=Math.round(h*.43);
-  for(let k of n===5?[-1,1,0]:[0]){
+  for(let k of [-1,1,0]){
    let x=cx+k*22,y=cy+Math.abs(k)*7,r=k?8:15;
    ring(x,y,r+3,r+3,14);oval(x,y,r,r,14);oval(x,y,r-1,r-1,k<0?11:k?12:15);
-   if(k||n!==5)oval(x+4,y-3,r-2,r-2,3);
+   if(k)oval(x+4,y-3,r-2,r-2,3);
    if(!k)star(x,y,13,4)
   }
   for(let k of [-1,1]){
@@ -285,6 +339,7 @@ function crest(x,y,r){
  star(x,y-2,15,3)
 }
 for(n=3;n<9;n++){
+ seed=13435+n;
  canvas(256,128);sky(124,62);
  for(let side of [-1,1]){
   let x=side<0?10:229;
@@ -309,6 +364,7 @@ for(n=3;n<9;n++){
  saveBattle()
 }
 function spiritField(){
+ seed=30004+n;
  const crown=n===5,dir='data/layouts/'+(crown?'RikoSpiritCavern':names[n])+'/',w=crown?32:19,h=crown?30:17;
  const map=crown?fs.readFileSync(dir+'map.bin'):Buffer.alloc(w*h*2),cx=crown?16:9,cy=crown?13:7;
  const graphics=Buffer.alloc(384*32), meta=Buffer.alloc(96*24),pal=Buffer.alloc(16*32);

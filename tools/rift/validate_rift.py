@@ -85,6 +85,8 @@ def assert_court_layouts(test, layouts, groups):
  for layout in old:
   if layout['name'] in ('TrioEchoWoods_Layout','TrioMirrorHouse_Layout','TrioLanternTrail_Layout'):
    layout['secondary_tileset']='gTileset_'+layout['name'].split('_')[0]
+  if layout['id']=='LAYOUT_RIKO_SPIRIT_CAVERN':
+   layout['secondary_tileset']='gTileset_SpiritCrown'
  test.assertEqual(layouts[:len(old)],old)
  for name,ids in previous('data/maps/map_groups.json').items():
   test.assertEqual(groups[name][:len(ids)],ids)

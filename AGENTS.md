@@ -1724,3 +1724,15 @@ layout and existing stage variables, because a pre-ceremony save can contain
 House Lab metatile numbers beyond the new gallery sheet. No persistent
 quest variables or destination data are cleared. The outdoor panels include
 a pair of bends leading to Penny's two off-center lights.
+
+## Spirit finales
+Keep PR2 draft. SpiritRampart and SpiritObservatory are appended to the
+IndoorGoldenrod group and layouts. They share the existing town sightings,
+milestone checks, healing, outcome flags and letters. Their guides return to
+the walkable squares immediately south of the original actors. No new flags
+or saved variables. RikoSpiritCavern keeps all IDs, collision bits, elevation,
+south exits, object coordinates and reunion camera. Its new secondary bank
+reserves block 7 for the south exit. Old saved views rebuild on Continue.
+Run node tools/rift/paint_echo.cjs to regenerate all nine battle scenes and
+six field banks. Keep map.bin for RikoSpiritCavern as the collision source.
+Run python tools/riko_arena/validate.py and the rift checks with git history.

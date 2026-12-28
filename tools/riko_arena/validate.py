@@ -35,7 +35,7 @@ class Run:
     assert self.camera
     movement=S.split(a[1]+':')[1].split('step_end')[0]
     self.cameraOffset+=movement.count('walk_down')-movement.count('walk_up');continue
-   if op in ['faceplayer','closemessage','waitstate','playmoncry','waitmoncry','delay','applymovement','waitmovement','fadescreen']:continue
+   if op in ['playse','faceplayer','closemessage','waitstate','playmoncry','waitmoncry','delay','applymovement','waitmovement','fadescreen']:continue
    if op=='msgbox':
     if a[1]=='MSGBOX_YESNO':self.vars['VAR_RESULT']=next(self.answers,1)
     continue
@@ -91,10 +91,11 @@ class Checks(unittest.TestCase):
   r.run('RikoCavern_Spirit').run('TrioKeepsakes_TryRiko');self.assertEqual(r.gifts,1);self.assertEqual(r.battles,[0,1,2,3])
   self.assertNotIn('FLAG_DEFEATED_SUICUNE',r.flags)
  def test_reconstruction_and_geometry_all_saved_states(self):
-  attrs=[[v[0] for v in struct.iter_unpack('<H',(ROOT/'data/tilesets'/p/'metatile_attributes.bin').read_bytes())] for p in ['primary/johto_general','secondary/cave_default']]
-  for i,b in enumerate(BASE):
-   tile=b&0x7ff;self.assertLess(tile%1024,len(attrs[tile>=1024]))
-   if not b&0x800:self.assertIn(attrs[tile>=1024][tile%1024]&255,(8,0x65))
+  headers=(ROOT/'src/data/tilesets/headers.h').read_text()
+  self.assertIn('sCrownAttributes[1024] = { [7] = 0x65 }',headers)
+  self.assertIn('.metatileAttributes = sCrownAttributes',headers.split('gTileset_SpiritCrown =')[1].split('};')[0])
+  self.assertTrue(all(0x400 <= (b&0x7ff) < 0x460 for b in BASE))
+  self.assertEqual({(i%32,i//32) for i,b in enumerate(BASE) if b&0x7ff==0x407},{(16,28),(17,28)})
   for state in range(5):
    r=Run(state).run('RikoCavern_Transition');occupied={r.xy[i+1] for i,o in enumerate(MAP['object_events']) if o['flag']=='0' or o['flag'] not in r.flags};seen={(16,26)};q=collections.deque(seen)
    while q:
@@ -103,7 +104,7 @@ class Checks(unittest.TestCase):
      nx,ny=p
      if 0<=nx<32 and 0<=ny<30 and p not in occupied and p not in seen and not BASE[ny*32+nx]&0x800:seen.add(p);q.append(p)
    for x,y in occupied:self.assertTrue(any(p in seen for p in [(x+1,y),(x-1,y),(x,y+1),(x,y-1)]),(state,x,y))
-   for w in MAP['warp_events']:self.assertIn((w['x'],w['y']),seen);self.assertEqual(attrs[1][BASE[w['y']*32+w['x']]%1024]&255,0x65)
+   for w in MAP['warp_events']:self.assertIn((w['x'],w['y']),seen);self.assertEqual(BASE[w['y']*32+w['x']]&0xfff,0x407)
    # Shrine forces the camera scene's guaranteed south interaction position.
    self.assertIn((16,7),seen);self.assertTrue(all(BASE[y*32+x]&0x800 for x,y in [(15,6),(17,6),(16,5)]))
   self.assertLessEqual(len(MAP['object_events'])+3,16)
@@ -130,9 +131,35 @@ class Checks(unittest.TestCase):
     lines=page.split(r'\n');self.assertLessEqual(len(lines),2)
     for line in lines:self.assertLessEqual(len(line),26)
   for ref in re.findall(r'\bRikoCavern_\w+\b',S+MEM):self.assertIn(ref,LABELS)
+  # Compare the full pre-finale ID lists, including the Echo and road maps.
+  def previous(path):
+   return subprocess.check_output(['git','show','c76f575dfa121eabb3aaa08babf1c1594ea46ce0:'+path],cwd=ROOT)
   for path,key in [('data/layouts/layouts.json','layouts'),('data/maps/map_groups.json','gMapGroup_IndoorNewBark')]:
-   old=json.loads(subprocess.check_output(['git','show','5eaa4ea0:'+path],cwd=ROOT));new=json.loads((ROOT/path).read_text());self.assertEqual(new[key][:-1],old[key])
-  old=json.loads(subprocess.check_output(['git','show','5eaa4ea0:data/maps/NewBarkTown/map.json'],cwd=ROOT));self.assertEqual(json.loads((ROOT/'data/maps/NewBarkTown/map.json').read_text()),old)
+   old=json.loads(previous(path))[key];new=json.loads((ROOT/path).read_text())[key]
+   if key=='layouts':
+    next(v for v in old if v['id']=='LAYOUT_RIKO_SPIRIT_CAVERN')['secondary_tileset']='gTileset_SpiritCrown'
+   self.assertEqual(new[:len(old)],old)
+  old=struct.unpack('<960H',previous('data/layouts/RikoSpiritCavern/map.bin'))
+  self.assertTrue(all((a^b)&0xf800==0 for a,b in zip(BASE,old)))
+  self.assertEqual(json.loads(previous('data/maps/NewBarkTown/map.json')),json.loads((ROOT/'data/maps/NewBarkTown/map.json').read_text()))
+ def test_spirit_halls(self):
+  story=(ROOT/'data/scripts/trio_story_spirit_trials.inc').read_text()
+  for name,girl,town,x,y in [('SpiritRampart','Penny','BLACKTHORN_CITY',30,41),('SpiritObservatory','Bijuu','ECRUTEAK_CITY',24,17)]:
+   folder=ROOT/'data/maps'/name
+   room=json.loads((folder/'map.json').read_text())
+   script=(folder/'scripts.inc').read_text()
+   self.assertEqual((folder/'scripts.pory').read_text().split('`')[1].strip(),script.strip())
+   self.assertIn(f'warp MAP_{town}, {x}, {y}',script)
+   self.assertIn('warp '+room['id']+', 9, 12',story)
+   tiles=struct.unpack('<323H',(ROOT/'data/layouts'/name/'map.bin').read_bytes())
+   self.assertTrue(all(bool(b&0x800) == (not (3<=i%19<=15 and 5<=i//19<=13)) for i,b in enumerate(tiles)))
+   self.assertEqual({(o['x'],o['y']) for o in room['object_events']},{(7,12),(9,7)})
+   challenge=story.split('TrioStorySpirit_'+girl+'Challenge::')[1].split('TrioStorySpirit_'+girl+'Remember:')[0]
+   order=['CheckTrioSpiritMilestone','PrepareTrioSpiritTrial','call '+name+'_Ignite','BattleSetup_StartTrioSpiritTrial','GetBattleOutcome','goto_if_ne VAR_RESULT, B_OUTCOME_WON','setflag FLAG_TRIO_'+girl.upper()+'_SPIRIT_COMPLETE']
+   offsets=[challenge.index(step) for step in order]
+   self.assertEqual(offsets,sorted(offsets))
+   for u,v in re.findall('setmetatile ([0-9]+), ([0-9]+)',script):
+    self.assertEqual(tiles[int(v)*19+int(u)]&0xfff,0x40e)
 class AmuletTests(unittest.TestCase):
  def test_gift_full_bag_and_retry(self):
   r=Run(room=False).run('RikosAmulet_TryGift');self.assertNotIn('FLAG_RIKOS_AMULET_RECEIVED',r.flags);self.assertEqual(r.gifts,0)
