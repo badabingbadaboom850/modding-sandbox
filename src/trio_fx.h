@@ -7,6 +7,7 @@
 enum { FX_GLINT, FX_DUST, FX_RING, FX_CUT, FX_RAY, FX_MOON, FX_HEART, FX_CROWN, FX_SHIELD, FX_PAW, FX_EYE };
 #include "trio_fx_tiles.h"
 
+enum { TRIO_FLOOF = 18, TRIO_POM, TRIO_FIRST_CAST };
 enum { TRIO_TAG = 0x76D1, TRIO_POOL = 20 };
 enum { LULLABY, RAMPART, ORBIT, SIPHON, BINDING, LEAP, DASH, COMET, CLAWS, FRENZY, NOVA, RETORT, GAZE, CORONATION, BEAM, ROYAL, ASCENSION };
 struct TrioCue
@@ -37,8 +38,15 @@ static const struct TrioCue sTrioCues[] =
     CUE(MAIN_CHARACTER, CORONATION, CROWN, 66, CHARM, COSMIC_POWER),
     CUE(LAST_WORD, BEAM, GLINT, 36, SWIFT, PSYBEAM),
     CUE(DRAMA_QUEEN, ROYAL, CROWN, 78, COSMIC_POWER, TRI_ATTACK),
-    {FRENZY, FX_GLINT, 54, SE_M_GUST, SE_M_COMET_PUNCH}, // Floof Fury
-    {ASCENSION, FX_PAW, 82, SE_M_MOONLIGHT, SE_M_HYPER_BEAM2}, // Pom Supremacy
+    [TRIO_FLOOF] = {FRENZY, FX_GLINT, 54, SE_M_GUST, SE_M_COMET_PUNCH}, // Floof Fury
+    [TRIO_POM] = {ASCENSION, FX_PAW, 82, SE_M_MOONLIGHT, SE_M_HYPER_BEAM2}, // Pom Supremacy
+    // Short tell before the boss's normal attack script, in species order below.
+    [TRIO_FIRST_CAST] = {ORBIT, FX_SHIELD, 22, SE_M_HARDEN, 0},
+    {ORBIT, FX_MOON, 22, SE_M_DOUBLE_TEAM, 0},
+    {ORBIT, FX_EYE, 22, SE_M_PSYBEAM2, 0},
+    {ORBIT, FX_PAW, 22, SE_M_EMBER, 0},
+    {ORBIT, FX_HEART, 22, SE_M_CHARM, 0},
+    {ORBIT, FX_CROWN, 26, SE_M_SWIFT, 0},
 };
 #undef CUE
 
@@ -71,7 +79,7 @@ static void TrioStamp(u32 tile, s32 x, s32 y, bool32 mirror)
     sprite->x = x;
     sprite->y = y;
     sprite->oam.tileNum = sprite->sheetTileStart + tile * 4;
-    sprite->oam.hFlip = mirror;
+    sprite->oam.matrixNum = mirror ? 8 : 0; // Non-affine OBJ horizontal flip
 }
 
 static void TrioHalo(s32 x, s32 y, s32 radius, s32 angle, s32 height, u32 icon, s32 count)
@@ -103,6 +111,11 @@ static void TrioFrame(void)
     if (t >= n)
     {
         TrioFinish();
+        if (sTrioFx.cue >= TRIO_FIRST_CAST)
+        {
+            gAnimScriptCallback = RunAnimScriptCommand;
+            return;
+        }
         gAnimScriptCallback = Cmd_end;
         Cmd_end();
         return;
@@ -110,10 +123,17 @@ static void TrioFrame(void)
     sTrioFx.used = 0;
     if (t == 0)
         PlaySE12WithPanning(cue->startSE, BattleAnimAdjustPanning(-48));
-    if (age == 0)
+    if (age == 0 && cue->hitSE)
         PlaySE12WithPanning(cue->hitSE, BattleAnimAdjustPanning(tx == x ? -48 : 48));
 
-    switch (cue->style)
+    if (sTrioFx.cue >= TRIO_FIRST_CAST)
+    {
+        r = 46 - t * 34 / n;
+        TrioHalo(x, y, r, t * 6, r / 2, icon, 12);
+        TrioHalo(x, y, r / 2, -t * 6, r, FX_GLINT, 6);
+        TrioStamp(icon, x, y - 24, FALSE);
+    }
+    else switch (cue->style)
     {
     case ASCENSION:
         for (i = 0; i < 3; i++)
@@ -252,12 +272,46 @@ static void TryTrioAnimation(u32 move)
     static const struct SpriteSheet sheet = {sTrioTiles, sizeof(sTrioTiles), TRIO_TAG};
     u32 index, id, freeSlots = 0;
     u32 target = gBattleAnimTarget;
-    if (move == MOVE_FLOOF_FURY) index = ARRAY_COUNT(sTrioCues) - 2;
-    else if (move == MOVE_MEGA_RIKO) index = ARRAY_COUNT(sTrioCues) - 1;
+    u32 family;
+    if (IsContest() || gBattleAnimAttacker >= MAX_BATTLERS_COUNT)
+        return;
+    if (move == MOVE_FLOOF_FURY) index = TRIO_FLOOF;
+    else if (move == MOVE_MEGA_RIKO) index = TRIO_POM;
     else if (move >= MOVE_BLANKEY_TIME && move <= MOVE_DRAMA_QUEEN) index = move - MOVE_BLANKEY_TIME;
-    else return;
-
-    if (IsContest() || !IsBattlerSpriteVisible(gBattleAnimAttacker)
+    else
+    {
+        // Keep common moves untouched outside these particular Spirit casts.
+        switch (gAnimBattlerSpecies[gBattleAnimAttacker])
+        {
+        case SPECIES_PENNY_SPIRIT:
+            if (move != MOVE_IRON_HEAD && move != MOVE_PLAY_ROUGH) return;
+            index = TRIO_FIRST_CAST;
+            break;
+        case SPECIES_BIJUU_SPIRIT:
+            if (move != MOVE_SHADOW_BALL && move != MOVE_PSYBEAM) return;
+            index = TRIO_FIRST_CAST + 1;
+            break;
+        case SPECIES_RIKO_ASPECT_MIND:
+            if (move != MOVE_PSYCHIC && move != MOVE_DAZZLING_GLEAM) return;
+            index = TRIO_FIRST_CAST + 2;
+            break;
+        case SPECIES_RIKO_ASPECT_BODY:
+            if (move != MOVE_BODY_SLAM && move != MOVE_CRUNCH) return;
+            index = TRIO_FIRST_CAST + 3;
+            break;
+        case SPECIES_RIKO_ASPECT_SOUL:
+            if (move != MOVE_DRAINING_KISS && move != MOVE_SWIFT) return;
+            index = TRIO_FIRST_CAST + 4;
+            break;
+        case SPECIES_RIKO_SPIRIT:
+            if (move != MOVE_MOONBLAST && move != MOVE_DARK_PULSE) return;
+            index = TRIO_FIRST_CAST + 5;
+            break;
+        default:
+            return;
+        }
+    }
+    if (!IsBattlerSpriteVisible(gBattleAnimAttacker)
         || GetSpriteTileStartByTag(TRIO_TAG) != TAG_NONE || IndexOfSpritePaletteTag(TRIO_TAG) != 0xFF)
         return;
     if (sTrioCues[index].style <= ORBIT || move == MOVE_MAIN_CHARACTER || move == MOVE_MEGA_RIKO)
@@ -271,7 +325,10 @@ static void TryTrioAnimation(u32 move)
     LoadSpriteSheet(&sheet);
     if (GetSpriteTileStartByTag(TRIO_TAG) == TAG_NONE)
         return;
-    if (LoadSpritePaletteWithTag(sTrioColors[index < 6 ? 0 : index < 12 ? 1 : 2], TRIO_TAG) == 0xFF)
+    family = index < 6 ? 0 : index < 12 ? 1 : 2;
+    if (index >= TRIO_FIRST_CAST)
+        family = min(index - TRIO_FIRST_CAST, 2u);
+    if (LoadSpritePaletteWithTag(sTrioColors[family], TRIO_TAG) == 0xFF)
     {
         FreeSpriteTilesByTag(TRIO_TAG);
         return;
