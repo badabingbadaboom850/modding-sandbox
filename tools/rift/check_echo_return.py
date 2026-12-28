@@ -48,3 +48,15 @@ for area, prefix, girl, charm, start in [
             accessible = any((a,b) in seen for a,b in [(x-1,y),(x+1,y),(x,y-1),(x,y+1)])
             assert accessible == (state >= required), (area, state, o)
 print("18 map states and 60 rematch cases passed")
+
+# Johto metatiles have a third layer above actors. A walkable plank with
+# pixels in that layer hid both Penny's lantern and the player in mGBA.
+for area in ('EchoWoods', 'LanternTrail'):
+    raw = (ROOT / f'data/layouts/Trio{area}/map.bin').read_bytes()
+    for value in set(struct.unpack('<720H', raw)):
+        tile = value & 0x7ff
+        if value & 0x800 or tile == 0x1de:
+            continue
+        tileset = 'secondary/national_park' if tile >= 1024 else 'primary/johto_general'
+        tiles = (ROOT / f'data/tilesets/{tileset}/metatiles.bin').read_bytes()
+        assert not any(struct.unpack_from('<4H', tiles, 24 * (tile % 1024) + 16)), (area, tile)

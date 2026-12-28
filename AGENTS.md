@@ -1705,3 +1705,7 @@ against a Lv42 lead. Mirror and Lantern entrances and south exits returned
 to Cianwood on isolated receipt fixtures. On the unmodified 730863a ROM the
 Scenic save copy cleared Eusine, walked away, saved, reset and continued at
 (18,40) with both Cianwood and Suicune vars now 2. Keep private saves out of Git.
+
+Lantern Trail now uses 5B brick instead of 2D, whose canopy layer hid
+the player and lanterns. The outdoor walkable-tile test checks that layer.
+Verified all three light interactions with visible actors in mGBA.
