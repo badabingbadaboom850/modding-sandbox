@@ -689,8 +689,24 @@ static const u32 *GetEchoCourtArt(void)
     static const u32 woods[] = INCBIN_U32("graphics/trio_echo/EchoWoods.battle.bin");
     static const u32 mirrors[] = INCBIN_U32("graphics/trio_echo/MirrorHouse.battle.bin");
     static const u32 trail[] = INCBIN_U32("graphics/trio_echo/LanternTrail.battle.bin");
+    static const u32 SpiritRampart[] = INCBIN_U32("graphics/trio_echo/SpiritRampart.battle.bin");
+    static const u32 SpiritObservatory[] = INCBIN_U32("graphics/trio_echo/SpiritObservatory.battle.bin");
+    static const u32 SpiritCrown[] = INCBIN_U32("graphics/trio_echo/SpiritCrown.battle.bin");
+    static const u32 CrownMind[] = INCBIN_U32("graphics/trio_echo/CrownMind.battle.bin");
+    static const u32 CrownBody[] = INCBIN_U32("graphics/trio_echo/CrownBody.battle.bin");
+    static const u32 CrownSoul[] = INCBIN_U32("graphics/trio_echo/CrownSoul.battle.bin");
     switch (EchoBattleMap())
     {
+    case MAP_SPIRIT_RAMPART: return SpiritRampart;
+    case MAP_SPIRIT_OBSERVATORY: return SpiritObservatory;
+    case MAP_RIKO_SPIRIT_CAVERN:
+        switch (GetMonData(&gEnemyParty[0], MON_DATA_SPECIES))
+        {
+        case SPECIES_RIKO_ASPECT_MIND: return CrownMind;
+        case SPECIES_RIKO_ASPECT_BODY: return CrownBody;
+        case SPECIES_RIKO_ASPECT_SOUL: return CrownSoul;
+        default: return SpiritCrown;
+        }
     case MAP_TRIO_ECHO_WOODS: return woods;
     case MAP_TRIO_MIRROR_HOUSE: return mirrors;
     case MAP_TRIO_LANTERN_TRAIL: return trail;

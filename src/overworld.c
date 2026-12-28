@@ -2181,9 +2181,10 @@ void CB2_ContinueSavedGame(void)
     else
     {
         // Old saves can contain a window of National Park or House Lab tiles.
-        // Rebuild these three rooms from their new layouts and persistent
+        // Rebuild these courts from their new layouts and persistent
         // puzzle variables instead of overlaying those retired tile numbers.
-        if (IsEchoMap(((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum))
+        if (gMapHeader.mapLayoutId == LAYOUT_RIKO_SPIRIT_CAVERN
+         || IsEchoMap(((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum))
             CpuFill16(0, gSaveBlock1Ptr->mapView, sizeof(gSaveBlock1Ptr->mapView));
         InitMapFromSavedGame();
     }

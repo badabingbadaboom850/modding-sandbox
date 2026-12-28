@@ -191,3 +191,193 @@ function field(){
  fs.writeFileSync(out+names[n]+'.field.bin',Buffer.concat([graphics,pal,meta]));
 }
 for(n=0;n<3;n++)field()
+
+// Spirit finales. Panoramas are painted twice, once for BG3 and once
+// for the field frieze, so the skyline survives the battle transition.
+names.push('SpiritRampart','SpiritObservatory','SpiritCrown','CrownMind','CrownBody','CrownSoul');
+for(const colors of [
+ '100e22 201632 39213e 553655 915069 c46561 f39462 fdc577 1a283a 245066 428381 8bd1b6 dff8ba c87b36 ffba45 fff7bb',
+ '090824 100e33 211454 392475 5c38ac 9659d6 cf77dc ffb3f3 132453 2453a0 168ccc 32e5ff ceffff ab6293 fdb982 fffad6',
+ '10091e 210f32 391340 571956 8a2b68 c84079 f97ea6 ffb5c2 251647 473284 7860bd a790ed d1fdff b86245 ffa746 fff5c2',
+ '101028 140f33 241549 422177 683aab 9c5cd7 c78ffc f4c7ff 1a2863 295193 448ad6 56deff d0ffff b77595 e6ab80 ffffcb',
+ '160e25 200f26 411330 771d31 a53639 df5131 f59143 ffd072 371a27 632837 a23b45 ff8372 ffb689 bd5e25 ffc355 fff6b2',
+ '06122a 0d1536 162854 203f78 2d6f96 389fba 71c7d2 b5f9e7 16173e 2c2871 5857a8 a29bff eccbff 6caebb 8cfff5 fffff0'
+])schemes.push(colors.split(' '));
+function tower(x,y,w,h,roof){
+ rect(x-w,y-h,w*2+1,h,1);rect(x-w+2,y-h,w-1,h,3);
+ for(let i=0;i<h-5;i+=9)for(let u of [-2,2])rect(x+u,y-h+4+i,1,4,rng(3)?14:5);
+ rect(x-w-1,y-h-2,w*2+3,4,1);rect(x-w-1,y-h+1,w*2+3,1,13);
+ if(roof){
+  for(let j=0;j<=w*2;j++){let r=Math.floor(j*.64);rect(x-r,y-h-2-w*2+j,2*r+1,1,8);rect(x-r,y-h-2-w*2+j,r,1,9);dot(x-r,y-h-2-w*2+j,14)}
+  star(x,y-h-2-w*2,15,1)
+ }else for(let j=-w;j<=w;j+=4)rect(x+j,y-h-5,2,4,1)
+}
+function comet(x,y,d){
+ for(let i=0;i<d;i++)rect(x+i,y-i*.45,2,2,i<5?12:i<15?11:10);
+ star(x,y,15,2)
+}
+function sky(cx,h){
+ for(let y=0;y<h;y++)rect(0,y,W,1,(n===3?3:1)+Math.floor(y*(n===3?5:4)/h));
+ for(let i=0;i<130;i++)dot(rng(W),rng(h),n===3?7:12);
+ if(n===3){
+  for(let r of [29,24,21,18])oval(cx,h-22,r,r,[5,6,7,15][[29,24,21,18].indexOf(r)]);
+  for(let i=0;i<26;i++)rect(rng(W),h-10-rng(22),rng(29)+4,1,7);
+  for(let j=0;j<3;j++)for(let x=0;x<W;x++){
+   let y=h-12+j*5+Math.sin(x*.048+j*3)*6+Math.cos(x*.12+j)*3+rng(2);
+   rect(x,y,1,32,4-j)
+  }
+  for(let k of [-1,1]){
+   for(let i=0;i<15;i++)tree(cx+k*(49+i*6),h+3,7+rng(18),8);
+   for(let i=0;i<4;i++)tower(cx+k*(18+9*i),h,5,17-i*4,i<2);
+   tower(cx+k*12,h,5,26,true);
+  }
+  tower(cx,h,8,18,false);oval(cx,h-7,5,6,14);rect(cx-5,h-7,11,8,14);rect(cx-3,h-10,7,11,15);
+  for(let x=0;x<W;x+=7)if(Math.abs(x-cx)>34)oval(x,h-rng(5),10,4,6);
+ }else if(n===4){
+  for(let i=0;i<550;i++){
+   let a=i*.023,r=i*.12,t=Math.sin(a)*r*.27;
+   for(let k of [-1,1])oval(cx+k*Math.cos(a)*r,h*.46+k*(t-Math.cos(a)*r*.31)+rng(5),3,1,3+rng(4))
+  }
+  oval(cx,h*.46,17,17,11);oval(cx,h*.46,15,15,12);oval(cx+5,h*.46-4,14,14,3);
+  star(cx+4,h*.46,15,4);
+  for(let i=0;i<10;i++)comet(rng(W),rng(h),22);
+  for(let k of [-1,1])for(let i=0;i<4;i++){
+   let x=cx+k*(37+22*i),y=h-6-rng(10);tower(x,y,4,10+rng(10),true);
+   for(let j=0;j<15;j++)rect(x-7+j/2,y+j,15-j,1,8);
+   rect(x-5,y,11,1,11)
+  }
+ }else{
+  for(let j=0;j<4;j++)for(let x=0;x<W;x++){
+   let y=h-13+j*5+Math.sin(x*.038+j*3)*7+Math.cos(x*.12+j)*4;
+   rect(x,y,1,30,[5,4,3,1][j])
+  }
+  let cy=Math.round(h*.43);
+  for(let k of n===5?[-1,1,0]:[0]){
+   let x=cx+k*22,y=cy+Math.abs(k)*7,r=k?8:15;
+   ring(x,y,r+3,r+3,14);oval(x,y,r,r,14);oval(x,y,r-1,r-1,k<0?11:k?12:15);
+   if(k||n!==5)oval(x+4,y-3,r-2,r-2,3);
+   if(!k)star(x,y,13,4)
+  }
+  for(let k of [-1,1]){
+   for(let i=0;i<3;i++)tower(cx+k*(37+i*10),h,4,10+5*i,true);
+   for(let j=0;j<3;j++)line(cx+k*(j+1)*8,h-1,cx+k*(j+1)*11,h-7-j*3,14);
+   for(let i=0;i<4;i++)ring(cx+k*(62+i*14),h-33,9,18,4)
+  }
+  for(let x=0;x<W;x+=10)if(Math.abs(x-cx)>53)bloom(x,h-3,9);
+ }
+ for(let i=0;i<14;i++)star(rng(W),rng(h),15,1);
+}
+function crest(x,y,r){
+ for(let a of [-1,1]){
+  for(let j=0;j<4;j++){
+   let u=x+a*(r+3),v=y-3+j*4;
+   for(let k=0;k<4;k++)line(u,v+k,u+a*(14-j*3),v-8+j*2,k===0?15:14)
+  }
+ }
+ if(n===3){
+  for(let j=-r;j<=r;j++){let w=Math.round(r*(j<2?1:1-(j-2)/r));rect(x-w,y+j,w*2+1,1,14);if(j>-r+1&&w>2)rect(x-w+2,y+j,2*w-3,1,9)}
+ }else if(n===4){
+  ring(x,y,r+2,r+2,11);oval(x,y,r,r,12);oval(x+3,y-3,r-1,r-1,2)
+ }else{
+  for(let j=0;j<3;j++){let u=x+(j-1)*r;for(let i=0;i<=r;i++)rect(u-i/2,y-r+i+(j===1?-3:0),i+1,1,14);star(u,y-r+(j===1?-3:0),15,1)}
+  rect(x-r-2,y,r*2+5,4,14);rect(x-r-1,y+5,2*r+3,1,15);
+ }
+ star(x,y-2,15,3)
+}
+for(n=3;n<9;n++){
+ canvas(256,128);sky(124,62);
+ for(let side of [-1,1]){
+  let x=side<0?10:229;
+  for(let i=0;i<3;i++){
+   let q=x+i*side*9;
+   rect(q-4,0,9,69,1);rect(q-3,0,3,69,3);rect(q-3,0,1,69,13);
+   for(let y of [3,9,52,58])rect(q-6,y,13,3,14)
+  }
+  if(n===4){for(let i=0;i<5;i++)ring(x-side*11,7*i,3,5,11);star(x-side*11,36,12,5)}
+  else {let u=x-side*14;rect(u-6,0,13,43,13);rect(u-5,0,11,42,n===3?9:4);star(u,34,14,4)}
+ }
+ rect(0,64,W,64,1);
+ for(let i=0;i<430;i++)rect(rng(W),65+rng(48),2+rng(8),1,[2,3,8,9][rng(4)]);
+ for(let i=0;i<40;i++)rect(123+rng(12)-6-i/2,65+i,rng(12)+1,1,n===4?11:14);
+ for(let x of [53,176]){
+  let y=x===53?108:66,w=x===53?65:54;
+  for(let j=0;j<3;j++)ring(x,y,w+j*4,12+j*2,j===1?14:5);
+  pond(x,y,w,12);
+  for(let a=0;a<12;a++){let q=a*Math.PI/6;star(x+(w+4)*Math.cos(q),y+14*Math.sin(q),15,1)}
+ }
+ for(let i=0;i<36;i++)star(rng(W),rng(104),n===4?11:14,i%3?1:2);
+ saveBattle()
+}
+function spiritField(){
+ const crown=n===5,dir='data/layouts/'+(crown?'RikoSpiritCavern':names[n])+'/',w=crown?32:19,h=crown?30:17;
+ const map=crown?fs.readFileSync(dir+'map.bin'):Buffer.alloc(w*h*2),cx=crown?16:9,cy=crown?13:7;
+ const graphics=Buffer.alloc(384*32), meta=Buffer.alloc(96*24),pal=Buffer.alloc(16*32);
+ const words=palette();words.forEach((c,i)=>pal.writeUInt16LE(c,224+i*2));
+ function slice(start){
+  for(let y=0;y<H;y+=16)for(let x=0;x<W;x+=16){
+   let id=start+(y/16)*(W/16)+x/16;
+   if(id>=96)throw Error(id);
+   for(let k=0;k<4;k++){
+    tile(x+(k%2)*8,y+(k>>1)*8).copy(graphics,(id*4+k)*32);
+    meta.writeUInt16LE(0x7000+640+id*4+k,id*24+8+k*2);
+   }
+  }
+ }
+ const accent=n===4?11:14;
+ for(let f=0;f<4;f++){
+  canvas(16,16,2);oval(7,9,7,6,8);
+  for(let j=0;j<9;j++){let i=8-j,u=7+Math.sin(j*.6+f)*2;rect(u-j/2,2+j,j+1,1,accent);if(i<6)rect(7-i/2,6+j/2,i+1,1,15)}
+  rect(2,12,12,2,13);rect(4,14,8,1,14);star(4+f*2,3,15,1);
+  slice(f)
+ }
+ for(let id=4;id<22;id++){
+  canvas(16,16,2);
+  if(id===4||id===5){for(let i=0;i<8;i++)dot(rng(16),rng(16),3);if(id===5)star(5,7,accent,1)}
+  if(id===6){rect(0,0,15,15,3);rect(0,0,15,1,5);rect(0,0,1,15,4)}
+  if(id===7)for(let i=0;i<4;i++)rect(0,4*i,16,2,13);
+  if(id===8){ring(8,8,7,7,13);ring(8,8,4,4,5);star(8,8,accent,2)}
+  if(id===9){canvas(16,16,1);for(let i=0;i<8;i++)dot(rng(16),rng(16),3);if(n===5)bloom(7,11,7);if(n===3)tree(8,15,14,9);if(n===4)star(6,6,11,1)}
+  if(id===10||id===11){rect(0,0,16,16,8);rect(id===10?0:14,0,2,16,14);rect(id===10?3:12,0,1,16,13)}
+  if(id===12){rect(0,0,16,16,8);star(8,8,14,1)}
+  if(id===13){rect(2,0,12,16,1);rect(3,0,10,16,3);for(let x of [4,6,11])rect(x,0,1,16,13);rect(1,0,14,2,14)}
+  if(id===14){oval(8,9,7,5,1);ring(8,9,6,4,5)}
+  if(id>=15){let c=[11,14,12,6,10,5,13][id-15];ring(7,7,7,7,c);ring(7,7,5,5,4);star(7,7,c,3)}
+  slice(id)
+ }
+ canvas(208,48);sky(104,48);slice(22);
+ canvas(112,80,2);
+ for(let i=0;i<110;i++)dot(rng(W),rng(H),4);
+ for(let i=0;i<12;i++){
+  let a=i*Math.PI/6;line(56+42*Math.cos(a),40+30*Math.sin(a),56+42*Math.cos(a+2.094),40+30*Math.sin(a+2.094),5)
+ }
+ for(let r of [52,50,44,41,26,24])ring(56,40,r,Math.round(r*.72),r%2?13:accent);
+ for(let i=0;i<12;i++){let a=i*Math.PI/6;star(56+47*Math.cos(a),40+34*Math.sin(a),15,2)}
+ crest(56,40,9);slice(61);
+ function put(x,y,id){
+  let off=(x+y*w)*2;
+  let flags=crown?map.readUInt16LE(off)&0xf800:((x<3||x>15||y<5||y>13)?0x3800:0x3000);
+  map.writeUInt16LE(flags|0x400|id,off)
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let dx=x-cx,dy=y-cy;
+  let id=rng(6)?4:5;
+  if(crown?(map.readUInt16LE(2*(x+y*w))&2048):(Math.abs(dx)>6||y<5||y>13))id=9;
+  else if(dy>2&&Math.abs(dx)<2)id=dx+11;
+  else if(crown&&(dy===-3||dx===0&&dy<0))id=6;
+  if(Math.abs(dx)===6&&dy>=-2&&dy<=4)id=dy%3===0?0:13;
+  if(Math.abs(dx)===4&&[-1,1,3].includes(dy))id=crown?0:14;
+  if(Math.abs(dx)===2&&dy>=3&&dy%2===1)id=0;
+  if(crown&&y===28&&(x===16||x===17))id=7;
+  put(x,y,id)
+ }
+ function stamp(x,y,a,h,id){for(let j=0;j<h;j++)for(let i=0;i<a;i++)put(x+i,y+j,id+i+j*a)}
+ stamp(cx-6,2,13,3,22);stamp(cx-3,cy-2,7,5,61);
+ if(crown)for(let [x,y,id] of [[9,10,15],[23,10,16],[16,6,17]]){
+  for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)put(x+k,y+j,k&&j?0:id)
+ }
+ fs.writeFileSync(dir+'map.bin',map);
+ const border=Buffer.alloc(8);for(let i=0;i<4;i++)border.writeUInt16LE(0xc09,2*i);
+ fs.writeFileSync(dir+'border.bin',border);
+ fs.writeFileSync(out+names[n]+'.field.bin',Buffer.concat([graphics,pal,meta]))
+}
+for(n=3;n<6;n++)spiritField()

@@ -10383,7 +10383,7 @@
       "width": 32,
       "height": 30,
       "primary_tileset": "gTileset_Johto_General",
-      "secondary_tileset": "gTileset_Cave_Default",
+      "secondary_tileset": "gTileset_SpiritCrown",
       "border_filepath": "data/layouts/RikoSpiritCavern/border.bin",
       "blockdata_filepath": "data/layouts/RikoSpiritCavern/map.bin"
     },
@@ -10416,6 +10416,26 @@
       "secondary_tileset": "gTileset_CianwoodCity",
       "border_filepath": "data/layouts/TrioRoadCove/border.bin",
       "blockdata_filepath": "data/layouts/TrioRoadCove/map.bin"
+    },
+    {
+      "id": "LAYOUT_SPIRIT_RAMPART",
+      "name": "SpiritRampart_Layout",
+      "width": 19,
+      "height": 17,
+      "primary_tileset": "gTileset_Johto_Building",
+      "secondary_tileset": "gTileset_SpiritRampart",
+      "border_filepath": "data/layouts/SpiritRampart/border.bin",
+      "blockdata_filepath": "data/layouts/SpiritRampart/map.bin"
+    },
+    {
+      "id": "LAYOUT_SPIRIT_OBSERVATORY",
+      "name": "SpiritObservatory_Layout",
+      "width": 19,
+      "height": 17,
+      "primary_tileset": "gTileset_Johto_Building",
+      "secondary_tileset": "gTileset_SpiritObservatory",
+      "border_filepath": "data/layouts/SpiritObservatory/border.bin",
+      "blockdata_filepath": "data/layouts/SpiritObservatory/map.bin"
     }
   ]
 }

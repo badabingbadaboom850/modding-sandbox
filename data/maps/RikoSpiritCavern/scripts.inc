@@ -138,6 +138,13 @@ RikoCavern_Spirit::
 	goto_if_ne VAR_RIKO_CAVERN_STATE, 3, RikoCavern_Order
 	msgbox RikoCavern_FinalText, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, RikoCavern_End
+	closemessage
+	playse SE_PIN
+	delay 15
+	playse SE_BALL_OPEN
+	delay 15
+	playse SE_M_MOONLIGHT
+	msgbox RikoCavern_Crown, MSGBOX_DEFAULT
 	setvar VAR_0x8004, 3
 	call RikoCavern_Battle
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, RikoCavern_Retry
@@ -253,3 +260,6 @@ RikoCavern_RestText:
 	.string "The girls curl up\ntogether. Your party is\pfully healed. The cavern\ncan wait. There is no need\pto rush.$"
 RikoCavern_LeaveText:
 	.string "Return to New Bark Town?\nEach won phase stays\psaved. The southern steps\nalso lead back to Mom's\phouse.$"
+
+RikoCavern_Crown:
+	.string "THE THREEFOLD CROWN\pOne voice for every time\nshe heard you coming.\pOne for every time she\nran to meet you.\pAnd one because she likes\nto be the loudest.$"

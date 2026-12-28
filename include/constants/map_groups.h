@@ -163,6 +163,9 @@ enum
     MAP_TRIO_RADIO_STUDIO                        = (41 | (5 << 8)),
     MAP_TRIO_POM_PARADE                          = (42 | (5 << 8)),
 
+    MAP_SPIRIT_RAMPART                           = (43 | (5 << 8)),
+    MAP_SPIRIT_OBSERVATORY                       = (44 | (5 << 8)),
+
     // gMapGroup_IndoorEcruteak
     MAP_ECRUTEAK_CITY_POKEMON_CENTER = (0 | (6 << 8)),
     MAP_ECRUTEAK_CITY_MART           = (1 | (6 << 8)),

@@ -19,11 +19,30 @@ TrioStorySpirit_PennyEncounter::
 	goto_if_set FLAG_TRIO_PENNY_SPIRIT_COMPLETE, TrioStorySpirit_PennyRemember
 	msgbox TrioStorySpirit_PennyOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioHomeSpirit_Decline
+	closemessage
+	playse SE_M_MOONLIGHT
+	msgbox SpiritRampart_Arrival, MSGBOX_DEFAULT
+	closemessage
+	warp MAP_SPIRIT_RAMPART, 9, 12
+	waitstate
+	release
+	end
+
+TrioStorySpirit_PennyChallenge::
+	lock
+	faceplayer
+	setvar VAR_0x8004, SPECIES_PENNY_SPIRIT
+	specialvar VAR_RESULT, CheckTrioSpiritMilestone
+	goto_if_eq VAR_RESULT, FALSE, TrioStorySpirit_NotReady
+	goto_if_set FLAG_TRIO_PENNY_SPIRIT_COMPLETE, TrioStorySpirit_PennyRemember
+	msgbox SpiritRampart_Ready, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioHomeSpirit_Decline
 	setvar VAR_0x8004, SPECIES_PENNY_SPIRIT
 	specialvar VAR_RESULT, PrepareTrioSpiritTrial
 	goto_if_eq VAR_RESULT, FALSE, TrioHomeSpirit_NoParty
 	msgbox TrioHomeSpirit_Ready, MSGBOX_DEFAULT
 	closemessage
+	call SpiritRampart_Ignite
 	playmoncry SPECIES_PENNY_SPIRIT, CRY_MODE_ENCOUNTER
 	waitmoncry
 	special BattleSetup_StartTrioSpiritTrial
@@ -31,6 +50,8 @@ TrioStorySpirit_PennyEncounter::
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, TrioHomeSpirit_Retry
 	setflag FLAG_TRIO_PENNY_SPIRIT_COMPLETE
+	playse SE_SHINY
+	msgbox SpiritRampart_Return, MSGBOX_DEFAULT
 TrioStorySpirit_PennyRemember:
 	msgbox TrioHomeSpirit_PennyVictory, MSGBOX_DEFAULT
 	call TrioKeepsakes_TryPenny
@@ -56,11 +77,30 @@ TrioStorySpirit_BijuuEncounter::
 	goto_if_set FLAG_TRIO_BIJUU_SPIRIT_COMPLETE, TrioStorySpirit_BijuuRemember
 	msgbox TrioStorySpirit_BijuuOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, TrioHomeSpirit_Decline
+	closemessage
+	playse SE_M_REFLECT
+	msgbox SpiritObservatory_Arrival, MSGBOX_DEFAULT
+	closemessage
+	warp MAP_SPIRIT_OBSERVATORY, 9, 12
+	waitstate
+	release
+	end
+
+TrioStorySpirit_BijuuChallenge::
+	lock
+	faceplayer
+	setvar VAR_0x8004, SPECIES_BIJUU_SPIRIT
+	specialvar VAR_RESULT, CheckTrioSpiritMilestone
+	goto_if_eq VAR_RESULT, FALSE, TrioStorySpirit_NotReady
+	goto_if_set FLAG_TRIO_BIJUU_SPIRIT_COMPLETE, TrioStorySpirit_BijuuRemember
+	msgbox SpiritObservatory_Ready, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioHomeSpirit_Decline
 	setvar VAR_0x8004, SPECIES_BIJUU_SPIRIT
 	specialvar VAR_RESULT, PrepareTrioSpiritTrial
 	goto_if_eq VAR_RESULT, FALSE, TrioHomeSpirit_NoParty
 	msgbox TrioHomeSpirit_Ready, MSGBOX_DEFAULT
 	closemessage
+	call SpiritObservatory_Ignite
 	playmoncry SPECIES_BIJUU_SPIRIT, CRY_MODE_ENCOUNTER
 	waitmoncry
 	special BattleSetup_StartTrioSpiritTrial
@@ -68,6 +108,8 @@ TrioStorySpirit_BijuuEncounter::
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, TrioHomeSpirit_Retry
 	setflag FLAG_TRIO_BIJUU_SPIRIT_COMPLETE
+	playse SE_SHINY
+	msgbox SpiritObservatory_Return, MSGBOX_DEFAULT
 TrioStorySpirit_BijuuRemember:
 	msgbox TrioHomeSpirit_BijuuVictory, MSGBOX_DEFAULT
 	call TrioKeepsakes_TryBijuu
