@@ -1718,3 +1718,9 @@ and 96 three-layer metatiles. Frames at offsets 0..3 animate tile 0 without
 allocating sprites. Gate 12 is walkable. Battle banks use BG3 character block 2
 and screen blocks 26/27 only. No borrowed NPC state, progress or item IDs.
 The ceremony plays on a first challenge or retry. A pending claim skips it.
+
+Continue inside an Echo map rebuilds the cached map window from the current
+layout and existing stage variables, because a pre-ceremony save can contain
+House Lab metatile numbers beyond the new gallery sheet. No persistent
+quest variables or destination data are cleared. The outdoor panels include
+a pair of bends leading to Penny's two off-center lights.

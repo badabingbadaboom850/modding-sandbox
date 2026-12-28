@@ -2179,7 +2179,14 @@ void CB2_ContinueSavedGame(void)
     else if (trainerHillMapId != 0)
         InitTrainerHillMap();
     else
+    {
+        // Old saves can contain a window of National Park or House Lab tiles.
+        // Rebuild these three rooms from their new layouts and persistent
+        // puzzle variables instead of overlaying those retired tile numbers.
+        if (IsEchoMap(((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum))
+            CpuFill16(0, gSaveBlock1Ptr->mapView, sizeof(gSaveBlock1Ptr->mapView));
         InitMapFromSavedGame();
+    }
 
     PlayTimeCounter_Start();
     ScriptContext_Init();
