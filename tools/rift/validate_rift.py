@@ -175,4 +175,14 @@ class Checks(unittest.TestCase):
   party=(ROOT/'src/party_menu.c').read_text().split('void ItemUseCB_EvolutionStone(u8 taskId, TaskFunc task)\n{')[1]
   self.assertIn('GetItemPocket(gSpecialVar_ItemId) != POCKET_KEY_ITEMS',party)
   checks=(ROOT/'data/scripts/trio_party_checks.inc').read_text();self.assertIn('SPECIES_RIKO_ECHO',checks)
+ def test_reusable_form_items_all_layouts(self):
+  policy=(ROOT/'include/trio_form_items.h').read_text()
+  for item in 'RIKOS_WAND BLUE_BRUSH BIJUUS_FISH_TOY BIJUUS_CAT_NIP DADS_KEYS PIECE_OF_CHICKEN GREEN_PEPPER EEL_SUSHI TOXIC_MOUSE FROZEN_FISH MOUSE_TOY DOG_BOWL FETCHING_STICK'.split():
+   self.assertIn('case ITEM_'+item+':',policy)
+  self.assertNotIn('case ITEM_FIRE_STONE:',policy)
+  self.assertIn('#include "party_menu.c"',(ROOT/'src/hgss_party_menu.c').read_text())
+  for name in ['party_menu.c','swsh_party_menu.c']:
+   source=(ROOT/'src'/name).read_text()
+   body=source.split('void ItemUseCB_EvolutionStone(u8 taskId, TaskFunc task)\n{')[1].split('\n}')[0]
+   self.assertIn('GetItemPocket(gSpecialVar_ItemId) != POCKET_KEY_ITEMS && !IsReusableTrioFormItem(gSpecialVar_ItemId)) RemoveBagItem(gSpecialVar_ItemId, 1);',' '.join(body.split()),name)
 if __name__=='__main__':unittest.main()

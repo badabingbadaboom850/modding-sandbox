@@ -91,6 +91,7 @@
 #include "constants/form_change_types.h"
 #include "constants/item_effects.h"
 #include "constants/items.h"
+#include "trio_form_items.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
 #include "constants/rgb.h"
@@ -7331,30 +7332,6 @@ static void Task_SacredAshDisplayHPRestored(u8 taskId)
 #undef tUsedOnSlot
 #undef tHadEffect
 #undef tLastSlotUsed
-
-// Every personal transformation/reversion item is reusable; ordinary stones are consumed.
-static bool32 IsReusableTrioFormItem(u16 item)
-{
-    switch (item)
-    {
-    case ITEM_RIKOS_WAND:
-    case ITEM_BLUE_BRUSH:
-    case ITEM_BIJUUS_FISH_TOY:
-    case ITEM_BIJUUS_CAT_NIP:
-    case ITEM_DADS_KEYS:
-    case ITEM_PIECE_OF_CHICKEN:
-    case ITEM_GREEN_PEPPER:
-    case ITEM_EEL_SUSHI:
-    case ITEM_TOXIC_MOUSE:
-    case ITEM_FROZEN_FISH:
-    case ITEM_MOUSE_TOY:
-    case ITEM_DOG_BOWL:
-    case ITEM_FETCHING_STICK:
-        return TRUE;
-    default:
-        return FALSE;
-    }
-}
 
 void ItemUseCB_EvolutionStone(u8 taskId, TaskFunc task)
 {

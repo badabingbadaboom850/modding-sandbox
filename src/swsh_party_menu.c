@@ -89,6 +89,7 @@
 #include "constants/form_change_types.h"
 #include "constants/item_effects.h"
 #include "constants/items.h"
+#include "trio_form_items.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
 #include "constants/pokemon_icon.h"
@@ -8833,7 +8834,8 @@ void ItemUseCB_EvolutionStone(u8 taskId, TaskFunc task)
     }
     else
     {
-        if (GetItemPocket(gSpecialVar_ItemId) != POCKET_KEY_ITEMS)
+        if (GetItemPocket(gSpecialVar_ItemId) != POCKET_KEY_ITEMS
+            && !IsReusableTrioFormItem(gSpecialVar_ItemId))
             RemoveBagItem(gSpecialVar_ItemId, 1);
         FreePartyPointers();
     }
