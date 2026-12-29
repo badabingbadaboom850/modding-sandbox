@@ -801,7 +801,8 @@ TEST("Boxes 17 through 19 metadata and current-box values survive full saves")
     struct Pokemon mon19;
     struct PokemonStorage *expected;
 
-    gTestRunnerState.timeoutSeconds = 120;
+    // Three complete flash transactions, one with each extension box selected.
+    gTestRunnerState.timeoutSeconds = 240;
     ResetPokemonStorageTestFlash();
     ResetPokemonStorageSystem();
     CreateMon(&mon17, SPECIES_PIKACHU, 42, 0, OTID_STRUCT_PLAYER_ID);
@@ -841,12 +842,16 @@ TEST("Boxes 17 through 19 metadata and current-box values survive full saves")
     memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
     EXPECT_EQ(StorageGetCurrentBox(), 17);
+    expected->currentBox = 17;
+    EXPECT_EQ(memcmp(expected, gPokemonStoragePtr, sizeof(*expected)), 0);
 
     gPokemonStoragePtr->currentBox = 18;
     EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
     memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
     EXPECT_EQ(StorageGetCurrentBox(), 18);
+    expected->currentBox = 18;
+    EXPECT_EQ(memcmp(expected, gPokemonStoragePtr, sizeof(*expected)), 0);
 
     Free(expected);
 }
