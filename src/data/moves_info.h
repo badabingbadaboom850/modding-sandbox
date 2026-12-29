@@ -23442,7 +23442,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
     [MOVE_CROWN_COURT] =
     {
         .name = COMPOUND_STRING("Crown Court"),
-        .description = COMPOUND_STRING("5 turns of mist. Protects\ngrounded foes and allies\nfrom new status problems."),
+        .description = COMPOUND_STRING("Grounded battlers avoid\nnew status for 5 turns."),
         .effect = EFFECT_MISTY_TERRAIN,
         .power = 0,
         .type = TYPE_FAIRY,
@@ -23465,7 +23465,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
     [MOVE_DAWN_KEEP] =
     {
         .name = COMPOUND_STRING("Dawn Keep"),
-        .description = COMPOUND_STRING("5 turns of grass. Heals\ngrounded foes and allies\na little each turn."),
+        .description = COMPOUND_STRING("Heals grounded battlers\neach turn for 5 turns."),
         .effect = EFFECT_GRASSY_TERRAIN,
         .power = 0,
         .type = TYPE_GRASS,
@@ -23488,7 +23488,7 @@ const struct MoveInfo gMovesInfo[MOVES_COUNT_ALL] =
     [MOVE_NINTH_SKY] =
     {
         .name = COMPOUND_STRING("Ninth Sky"),
-        .description = COMPOUND_STRING("5 turns of Psychic Terrain.\nGrounded battlers avoid\nfoes' priority attacks."),
+        .description = COMPOUND_STRING("5 turns. Grounded foes\nand allies block priority."),
         .effect = EFFECT_PSYCHIC_TERRAIN,
         .power = 0,
         .type = TYPE_PSYCHIC,
