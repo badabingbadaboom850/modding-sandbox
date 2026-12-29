@@ -1,4 +1,6 @@
 #include "global.h"
+#include "trio_runoff.h"
+#include "trio_camp.h"
 #include "constants/party_menu.h"
 #if PARTY_MENU_STYLE_OPTION
 #if !defined(PARTY_MENU_VARIANT_HGSS)
@@ -89,6 +91,7 @@
 #include "constants/form_change_types.h"
 #include "constants/item_effects.h"
 #include "constants/items.h"
+#include "trio_form_items.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
 #include "constants/rgb.h"
@@ -288,6 +291,17 @@ static void DisplayPartyPokemonDataForWirelessMinigame(u8);
 static void DisplayPartyPokemonDataForBattlePyramidHeldItem(u8);
 static bool8 DisplayPartyPokemonDataForMoveTutorOrEvolutionItem(u8);
 static void DisplayPartyPokemonData(u8);
+// Keep the public nickname API and stored names unchanged.
+static void BufferPartyDisplayName(struct Pokemon *mon)
+{
+    const u8 *displayName;
+
+    GetMonNickname(mon, gStringVar1);
+    displayName = GetTrioDisplayName(GetMonData(mon, MON_DATA_SPECIES), gStringVar1, TRUE);
+    if (displayName != gStringVar1)
+        StringCopy(gStringVar1, displayName);
+}
+
 static void DisplayPartyPokemonNickname(struct Pokemon *, struct PartyMenuBox *, u8);
 static void DisplayPartyPokemonLevelCheck(struct Pokemon *, struct PartyMenuBox *, u8);
 static void DisplayPartyPokemonGenderNidoranCheck(struct Pokemon *, struct PartyMenuBox *, u8);
@@ -536,7 +550,7 @@ static void DisplayGiveHowManyMessage(void);
 static bool8 DoesItemIncreaseEV(u8 itemType);
 static bool8 DoesItemReduceIV(u8 itemType);
 static bool8 ShouldLevelUpItemUseLevelCap(void);
-static u16 GetMaxLevelUpItemQuantity(struct Pokemon *mon, u8 holdEffectParam, u16 quantityInBag);
+static u16 GetMaxLevelUpItemQuantity(struct Pokemon *mon, enum Item item, u8 holdEffectParam, u16 quantityInBag);
 static void ClearHowManyItemsWindow(u8 taskId);
 static void PrintHowManyItemsWindow(u8 taskId);
 static void Task_GiveHowManyItems(u8 taskId);
@@ -1378,6 +1392,8 @@ void AnimatePartySlot(u8 slot, u8 animNum)
 static u8 GetPartyBoxPaletteFlags(u8 slot, u8 animNum)
 {
     u8 palFlags = 0;
+    if (TrioRunoff_IsAway(&gPlayerParty[slot]))
+        palFlags |= PARTY_PAL_MULTI_ALT;
 
     if (animNum == 1)
         palFlags |= PARTY_PAL_SELECTED;
@@ -1940,7 +1956,7 @@ static void Task_ReturnToChooseMonAfterText(u8 taskId)
 
 static void DisplayGaveHeldItemMessage(struct Pokemon *mon, enum Item item, bool8 keepOpen, u8 unused)
 {
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     CopyItemName(item, gStringVar2);
     StringExpandPlaceholders(gStringVar4, gText_PkmnWasGivenItem);
     DisplayPartyMenuMessage(gStringVar4, keepOpen);
@@ -1949,7 +1965,7 @@ static void DisplayGaveHeldItemMessage(struct Pokemon *mon, enum Item item, bool
 
 static void DisplayTookHeldItemMessage(struct Pokemon *mon, enum Item item, bool8 keepOpen)
 {
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     CopyItemName(item, gStringVar2);
     StringExpandPlaceholders(gStringVar4, gText_ReceivedItemFromPkmn);
     DisplayPartyMenuMessage(gStringVar4, keepOpen);
@@ -1958,7 +1974,7 @@ static void DisplayTookHeldItemMessage(struct Pokemon *mon, enum Item item, bool
 
 static void DisplayAlreadyHoldingItemSwitchMessage(struct Pokemon *mon, enum Item item, bool8 keepOpen)
 {
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     CopyItemName(item, gStringVar2);
     StringExpandPlaceholders(gStringVar4, gText_PkmnAlreadyHoldingItemSwitch);
     DisplayPartyMenuMessage(gStringVar4, keepOpen);
@@ -2511,7 +2527,7 @@ static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox
         if (c == 1)
             menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[0] >> 3, menuBox->infoRects->dimensions[1] >> 3, menuBox->infoRects->dimensions[2] >> 3, menuBox->infoRects->dimensions[3] >> 3, FALSE);
         GetMonNickname(mon, nickname);
-        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0, menuBox->infoRects->dimensions, 50);
+        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, GetTrioDisplayName(GetMonData(mon, MON_DATA_SPECIES), nickname, TRUE), 0, menuBox->infoRects->dimensions, 50);
     }
 }
 
@@ -3025,7 +3041,7 @@ static bool8 CreateSelectionWindow(u8 taskId)
      enum Item item;
     bool16 hasitem = FALSE;
 
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
     if (gPartyMenu.menuType != PARTY_MENU_TYPE_STORE_PYRAMID_HELD_ITEMS)
     {
@@ -3714,7 +3730,7 @@ static void CursorCb_TakeItem(u8 taskId)
     switch (TryTakeMonItem(mon))
     {
     case 0: // Not holding item
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         StringExpandPlaceholders(gStringVar4, gText_PkmnNotHolding);
         DisplayPartyMenuMessage(gStringVar4, TRUE);
         break;
@@ -3747,7 +3763,7 @@ static void CursorCb_Toss(u8 taskId)
     PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
     if (item == ITEM_NONE)
     {
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         StringExpandPlaceholders(gStringVar4, gText_PkmnNotHolding);
         DisplayPartyMenuMessage(gStringVar4, TRUE);
         gTasks[taskId].func = Task_UpdateHeldItemSprite;
@@ -4168,7 +4184,7 @@ static void CursorCb_Trade2(u8 taskId)
         break;
     default: // CAN_TRADE_MON
         PlaySE(SE_SELECT);
-        GetMonNickname(&gPlayerParty[gPartyMenu.slotId], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId]);
         StringExpandPlaceholders(gStringVar4, gJPText_AreYouSureYouWantToSpinTradeMon);
         DisplayPartyMenuMessage(gStringVar4, TRUE);
         gTasks[taskId].func = Task_SpinTradeYesNo;
@@ -5088,7 +5104,7 @@ void ItemUseCB_Medicine(u8 taskId, TaskFunc task)
     tQuantityInBag = CountTotalItemQuantityInBag(item);
     tItemCount = 1;
 
-    if (NotUsingHPEVItemOnShedinja(mon, item) == FALSE)
+    if (TrioRunoff_IsAway(mon) || NotUsingHPEVItemOnShedinja(mon, item) == FALSE)
     {
         cannotUse = TRUE;
     }
@@ -5181,6 +5197,7 @@ void ItemUseCB_Medicine(u8 taskId, TaskFunc task)
         {
             PlaySE(SE_USE_ITEM);
             RemoveBagItem(item, 1);
+            TrioCamp_RecordMedicineUse(item);
         }
         else
         {
@@ -5217,7 +5234,7 @@ void ItemUseCB_Medicine(u8 taskId, TaskFunc task)
         }
         else
         {
-            GetMonNickname(mon, gStringVar1);
+            BufferPartyDisplayName(mon);
             GetMedicineItemEffectMessage(item, oldStatus);
             DisplayPartyMenuMessage(gStringVar4, TRUE);
             ScheduleBgCopyTilemapToVram(2);
@@ -5258,7 +5275,7 @@ static void Task_ChangePokeball(u8 taskId)
         }
 
         gPartyMenuUseExitCallback = TRUE;
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         CopyItemName(gSpecialVar_ItemId, gStringVar2);
         StringExpandPlaceholders(gStringVar4, sText_ChangePokeballAsk);
         PlaySE(SE_SELECT);
@@ -5281,7 +5298,7 @@ static void Task_ChangePokeball(u8 taskId)
             if (result == CHANGE_MON_POKEBALL_SUCCESS)
             {
                 PlaySE(SE_USE_ITEM);
-                GetMonNickname(mon, gStringVar1);
+                BufferPartyDisplayName(mon);
                 CopyItemName(gSpecialVar_ItemId, gStringVar2);
                 StringExpandPlaceholders(gStringVar4, sText_ChangePokeballDone);
                 gTasks[taskId].func = (void *)GetWordTaskArg(taskId, tNextFunc);
@@ -5352,7 +5369,7 @@ void Task_AbilityCapsule(u8 taskId)
             return;
         }
         gPartyMenuUseExitCallback = TRUE;
-        GetMonNickname(&gPlayerParty[tMonId], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[tMonId]);
         StringCopy(gStringVar2, gAbilitiesInfo[GetAbilityBySpecies(tSpecies, tAbilityNum)].name);
         StringExpandPlaceholders(gStringVar4, sText_askText);
         PlaySE(SE_SELECT);
@@ -5437,7 +5454,7 @@ void Task_AbilityPatch(u8 taskId)
             return;
         }
         gPartyMenuUseExitCallback = TRUE;
-        GetMonNickname(&gPlayerParty[tMonId], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[tMonId]);
         StringCopy(gStringVar2, gAbilitiesInfo[GetAbilityBySpecies(tSpecies, tAbilityNum)].name);
         StringExpandPlaceholders(gStringVar4, sText_askText);
         PlaySE(SE_SELECT);
@@ -5536,7 +5553,7 @@ void Task_ShinGenome(u8 taskId)
             return;
         }
         gPartyMenuUseExitCallback = TRUE;
-        GetMonNickname(&gPlayerParty[tMonId], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[tMonId]);
         StringExpandPlaceholders(gStringVar4, sText_askShinyText);
         PlaySE(SE_SELECT);
         DisplayPartyMenuMessage(gStringVar4, 1);
@@ -5634,7 +5651,7 @@ void Task_Mint(u8 taskId)
             return;
         }
         gPartyMenuUseExitCallback = TRUE;
-        GetMonNickname(&gPlayerParty[tMonId], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[tMonId]);
         CopyItemName(gSpecialVar_ItemId, gStringVar2);
         StringExpandPlaceholders(gStringVar4, sText_askText);
         PlaySE(SE_SELECT);
@@ -5708,7 +5725,7 @@ void ItemUseCB_Mint(u8 taskId, TaskFunc task)
 
 static void Task_DisplayHPRestoredMessage(u8 taskId)
 {
-    GetMonNickname(&gPlayerParty[gPartyMenu.slotId], gStringVar1);
+    BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId]);
     StringExpandPlaceholders(gStringVar4, gText_PkmnHPRestoredByVar2);
     DisplayPartyMenuMessage(gStringVar4, FALSE);
     ScheduleBgCopyTilemapToVram(2);
@@ -5748,7 +5765,7 @@ void ItemUseCB_ResetEVs(u8 taskId, TaskFunc task)
         gPartyMenuUseExitCallback = TRUE;
         PlaySE(SE_USE_ITEM);
         RemoveBagItem(item, 1);
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         StringExpandPlaceholders(gStringVar4, sText_BasePointsResetToZero);
         DisplayPartyMenuMessage(gStringVar4, TRUE);
         ScheduleBgCopyTilemapToVram(2);
@@ -6113,7 +6130,7 @@ void ItemUseCB_TMHM(u8 taskId, TaskFunc task)
     PlaySE(SE_SELECT);
     mon = &gPlayerParty[gPartyMenu.slotId];
 
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     StringCopy(gStringVar2, GetMoveName(move));
 
     switch (CanTeachMove(mon, move))
@@ -6151,7 +6168,7 @@ static void Task_LearnedMove(u8 taskId)
         if (!GetItemImportance(item))
             RemoveBagItem(item, 1);
     }
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     StringCopy(gStringVar2, GetMoveName(move[0]));
     StringExpandPlaceholders(gStringVar4, gText_PkmnLearnedMove3);
     DisplayPartyMenuMessage(gStringVar4, TRUE);
@@ -6281,7 +6298,7 @@ static void DisplayPartyMenuForgotMoveMessage(u8 taskId)
     struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
     enum Move move = GetMonData(mon, MON_DATA_MOVE1 + GetMoveSlotToReplace());
 
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     StringCopy(gStringVar2, GetMoveName(move));
     DisplayLearnMoveMessage(gText_12PoofForgotMove);
     gTasks[taskId].func = Task_PartyMenuReplaceMove;
@@ -6307,7 +6324,7 @@ static void StopLearningMovePrompt(u8 taskId)
     if (P_ASK_MOVE_CONFIRMATION == FALSE)
     {
         struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
     }
 
     StringCopy(gStringVar2, GetMoveName(gPartyMenu.data1));
@@ -6344,7 +6361,7 @@ static void Task_HandleStopLearningMoveYesNoInput(u8 taskId)
     switch (Menu_ProcessInputNoWrapClearOnChoose())
     {
     case 0:
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         StringCopy(gStringVar2, GetMoveName(gPartyMenu.data1));
         StringExpandPlaceholders(gStringVar4, gText_MoveNotLearned);
         DisplayPartyMenuMessage(gStringVar4, TRUE);
@@ -6363,7 +6380,7 @@ static void Task_HandleStopLearningMoveYesNoInput(u8 taskId)
         PlaySE(SE_SELECT);
         // fallthrough
     case 1:
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         StringCopy(gStringVar2, GetMoveName(gPartyMenu.data1));
         DisplayLearnMoveMessage(gText_PkmnNeedsToReplaceMove);
         gTasks[taskId].func = Task_ReplaceMoveYesNo;
@@ -6406,7 +6423,7 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc task)
     tItemEffect = GetItemEffectType(gSpecialVar_ItemId);
     tQuantityInBag = CountTotalItemQuantityInBag(gSpecialVar_ItemId);
     tItemCount = 1;
-    tMaxItemQuantity = GetMaxLevelUpItemQuantity(mon, tHoldEffectParam, tQuantityInBag);
+    tMaxItemQuantity = GetMaxLevelUpItemQuantity(mon, gSpecialVar_ItemId, tHoldEffectParam, tQuantityInBag);
 
     if (tMaxItemQuantity == 0)
         cannotUseEffect = TRUE;
@@ -6421,7 +6438,7 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc task)
 
         ResetLevelUpMoveLearningState();
 
-        if (tHoldEffectParam == 0) // Rare Candy
+        if (tHoldEffectParam == 0 && gSpecialVar_ItemId != ITEM_RIKO_PUFFS) // Rare Candy
         {
             targetSpecies = GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStopEvo, CHECK_EVO);
         }
@@ -6690,7 +6707,7 @@ static void PartyMenuTryEvolution(u8 taskId)
 
 static void DisplayMonNeedsToReplaceMove(u8 taskId)
 {
-    GetMonNickname(&gPlayerParty[gPartyMenu.slotId], gStringVar1);
+    BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId]);
     StringCopy(gStringVar2, GetMoveName(gMoveToLearn));
     StringExpandPlaceholders(gStringVar4, gText_PkmnNeedsToReplaceMove);
     DisplayPartyMenuMessage(gStringVar4, TRUE);
@@ -6701,7 +6718,7 @@ static void DisplayMonNeedsToReplaceMove(u8 taskId)
 
 static void DisplayMonLearnedMove(u8 taskId, u16 move)
 {
-    GetMonNickname(&gPlayerParty[gPartyMenu.slotId], gStringVar1);
+    BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId]);
     StringCopy(gStringVar2, GetMoveName(move));
     StringExpandPlaceholders(gStringVar4, gText_PkmnLearnedMove3);
     DisplayPartyMenuMessage(gStringVar4, TRUE);
@@ -6730,7 +6747,7 @@ static bool8 TryDisplayMonUnlockedInnate(u8 taskId, TaskFunc task)
         if (!AreReplayInnatesDisabled() && innate != ABILITY_NONE && unlockLevel == sInitialLevel)
         {
             sLevelUpInnateIndex++;
-            GetMonNickname(mon, gStringVar1);
+            BufferPartyDisplayName(mon);
             StringCopy(gStringVar2, gAbilitiesInfo[innate].name);
             StringExpandPlaceholders(gStringVar4, sText_PkmnUnlockedInnate);
             DisplayPartyMenuMessage(gStringVar4, TRUE);
@@ -6809,7 +6826,7 @@ static bool8 ShouldLevelUpItemUseLevelCap(void)
     return B_RARE_CANDY_CAP && (expCapType == EXP_CAP_SOFT || expCapType == EXP_CAP_HARD);
 }
 
-static u16 GetMaxLevelUpItemQuantity(struct Pokemon *mon, u8 holdEffectParam, u16 quantityInBag)
+static u16 GetMaxLevelUpItemQuantity(struct Pokemon *mon, enum Item item, u8 holdEffectParam, u16 quantityInBag)
 {
     u32 species = GetMonData(mon, MON_DATA_SPECIES);
     u32 growthRate = gSpeciesInfo[species].growthRate;
@@ -6834,7 +6851,8 @@ static u16 GetMaxLevelUpItemQuantity(struct Pokemon *mon, u8 holdEffectParam, u1
 
     if (holdEffectParam == 0)
     {
-        maxQuantity = levelCap - level;
+        u32 levelsPerItem = item == ITEM_RIKO_PUFFS ? 5 : 1;
+        maxQuantity = (levelCap - level + levelsPerItem - 1) / levelsPerItem;
     }
     else
     {
@@ -7000,7 +7018,7 @@ static void ItemUse_ApplyEvReduceBerry(u8 taskId)
     if (tItemEffect == ITEM_EFFECT_HP_EV)
         UpdateMonDisplayInfoAfterRareCandy(gPartyMenu.slotId, mon);
     RemoveBagItem(item, tItemCount);
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     ItemEffectToStatString(tItemEffect, gStringVar2);
     if (friendship != newFriendship)
     {
@@ -7034,7 +7052,7 @@ static void ItemUse_ApplyEvIncreaseItem(u8 taskId)
     if (tItemEffect == ITEM_EFFECT_HP_EV)
         UpdateMonDisplayInfoAfterRareCandy(gPartyMenu.slotId, mon);
     RemoveBagItem(item, tItemCount);
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     GetMedicineItemEffectMessage(item, 0);
     DisplayPartyMenuMessage(gStringVar4, FALSE);
     ScheduleBgCopyTilemapToVram(2);
@@ -7056,7 +7074,7 @@ static void ItemUse_ApplyIVReduceHerb(u8 taskId)
     if (tItemEffect == ITEM_EFFECT_HP_IV_REDUCE)
         UpdateMonDisplayInfoAfterRareCandy(gPartyMenu.slotId, mon);
     RemoveBagItem(item, tItemCount);
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     ItemEffectToStatString(tItemEffect, gStringVar2);
     StringExpandPlaceholders(gStringVar4, gText_PkmnVar2IVWasLowered);
     DisplayPartyMenuMessage(gStringVar4, FALSE);
@@ -7083,7 +7101,7 @@ static void ItemUse_ApplyExpCandy(u8 taskId)
     gPartyMenuUseExitCallback = TRUE;
     UpdateMonDisplayInfoAfterRareCandy(gPartyMenu.slotId, mon);
     RemoveBagItem(gSpecialVar_ItemId, tItemCount);
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     if (sFinalLevel > sInitialLevel)
     {
         sLevelUpMoveLearningInProgress = TRUE;
@@ -7136,7 +7154,7 @@ static void ItemUse_ApplyReverseCandy(u8 taskId)
     PlaySE(SE_USE_ITEM);
     UpdateMonDisplayInfoAfterRareCandy(gPartyMenu.slotId, mon);
     RemoveBagItem(gSpecialVar_ItemId, tItemCount);
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     ConvertIntToDecimalStringN(gStringVar2, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
     StringExpandPlaceholders(gStringVar4, gText_PkmnDroppedToLvVar2);
     DisplayPartyMenuMessage(gStringVar4, FALSE);
@@ -7188,7 +7206,7 @@ void Task_DynamaxCandy(u8 taskId)
             return;
         }
         gPartyMenuUseExitCallback = TRUE;
-        GetMonNickname(&gPlayerParty[tMonId], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[tMonId]);
         CopyItemName(gSpecialVar_ItemId, gStringVar2);
         tState++;
         break;
@@ -7304,7 +7322,7 @@ static void Task_SacredAshLoop(u8 taskId)
 
 static void Task_SacredAshDisplayHPRestored(u8 taskId)
 {
-    GetMonNickname(&gPlayerParty[gPartyMenu.slotId], gStringVar1);
+    BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId]);
     StringExpandPlaceholders(gStringVar4, gText_PkmnHPRestoredByVar2);
     DisplayPartyMenuMessage(gStringVar4, FALSE);
     ScheduleBgCopyTilemapToVram(2);
@@ -7328,7 +7346,8 @@ void ItemUseCB_EvolutionStone(u8 taskId, TaskFunc task)
     }
     else
     {
-        if (GetItemPocket(gSpecialVar_ItemId) != POCKET_KEY_ITEMS)
+        if (GetItemPocket(gSpecialVar_ItemId) != POCKET_KEY_ITEMS
+            && !IsReusableTrioFormItem(gSpecialVar_ItemId))
             RemoveBagItem(gSpecialVar_ItemId, 1);
         FreePartyPointers();
     }
@@ -7384,7 +7403,7 @@ void FormChangeTeachMove(u8 taskId, enum Move move, u32 slot)
 
     PlaySE(SE_SELECT);
     mon = &gPlayerParty[slot];
-    GetMonNickname(mon, gStringVar1);
+    BufferPartyDisplayName(mon);
     StringCopy(gStringVar2, GetMoveName(move));
 
     if (GiveMoveToMon(mon, move) != MON_HAS_MAX_MOVES)
@@ -7639,7 +7658,7 @@ static void Task_TryItemUseFusionChange(u8 taskId)
     case 5:
         if (IsCryFinished())
         {
-            GetMonNickname(mon, gStringVar1);
+            BufferPartyDisplayName(mon);
             StringExpandPlaceholders(gStringVar4, gText_PkmnTransformed);
             DisplayPartyMenuMessage(gStringVar4, FALSE);
             ScheduleBgCopyTilemapToVram(2);
@@ -7857,7 +7876,7 @@ static void Task_TryItemUseFormChange(u8 taskId)
     case 3:
         if (IsCryFinished())
         {
-            GetMonNickname(mon, gStringVar1);
+            BufferPartyDisplayName(mon);
             StringExpandPlaceholders(gStringVar4, gText_PkmnTransformed);
             DisplayPartyMenuMessage(gStringVar4, FALSE);
             ScheduleBgCopyTilemapToVram(2);
@@ -8207,12 +8226,13 @@ static void TryTutorSelectedMon(u8 taskId)
     {
         mon = &gPlayerParty[gPartyMenu.slotId];
         move = &gPartyMenu.data1;
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         gPartyMenu.data1 = gSpecialVar_0x8005;
         StringCopy(gStringVar2, GetMoveName(gPartyMenu.data1));
         move[1] = 2;
         switch (CanTeachMove(mon, gPartyMenu.data1))
         {
+        case CANNOT_LEARN_MOVE_IS_EGG:
         case CANNOT_LEARN_MOVE:
             DisplayLearnMoveMessageAndClose(taskId, gText_PkmnCantLearnMove);
             return;
@@ -8726,6 +8746,8 @@ void ChooseMonForInBattleItem(void)
 
 static u8 GetPartyMenuActionsTypeInBattle(struct Pokemon *mon)
 {
+    if (TrioRunoff_IsAway(mon))
+        return ACTIONS_SUMMARY_ONLY;
     if (GetMonData(&gPlayerParty[1], MON_DATA_SPECIES) != SPECIES_NONE && GetMonData(mon, MON_DATA_IS_EGG) == FALSE)
     {
         if (gPartyMenu.action == PARTY_ACTION_SEND_OUT)
@@ -8741,6 +8763,12 @@ static bool8 TrySwitchInPokemon(void)
     u8 slot = GetCursorSelectionMonId();
     u8 newSlot;
 
+    if (TrioRunoff_IsAway(&gPlayerParty[slot]))
+    {
+        StringCopy(gStringVar4, COMPOUND_STRING("She ran off! She will\nreturn after the battle."));
+        return FALSE;
+    }
+
     // In a multi battle, slots 1, 4, and 5 are the partner's Pokémon
     if (IsMultiBattle() == TRUE && (slot == 1 || slot == 4 || slot == 5))
     {
@@ -8750,7 +8778,7 @@ static bool8 TrySwitchInPokemon(void)
     }
     if (GetMonData(&gPlayerParty[slot], MON_DATA_HP) == 0)
     {
-        GetMonNickname(&gPlayerParty[slot], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[slot]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnHasNoEnergy);
         return FALSE;
     }
@@ -8758,7 +8786,7 @@ static bool8 TrySwitchInPokemon(void)
     {
         if (IsOnPlayerSide(i) && GetPartyIdFromBattleSlot(slot) == gBattlerPartyIndexes[i])
         {
-            GetMonNickname(&gPlayerParty[slot], gStringVar1);
+            BufferPartyDisplayName(&gPlayerParty[slot]);
             StringExpandPlaceholders(gStringVar4, gText_PkmnAlreadyInBattle);
             return FALSE;
         }
@@ -8770,7 +8798,7 @@ static bool8 TrySwitchInPokemon(void)
     }
     if (GetPartyIdFromBattleSlot(slot) == gBattleStruct->prevSelectedPartySlot)
     {
-        GetMonNickname(&gPlayerParty[slot], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[slot]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnAlreadySelected);
         return FALSE;
     }
@@ -8782,7 +8810,7 @@ static bool8 TrySwitchInPokemon(void)
     if (gPartyMenu.action == PARTY_ACTION_CANT_SWITCH)
     {
         u8 currBattler = gBattlerInMenuId;
-        GetMonNickname(&gPlayerParty[GetPartyIdFromBattlePartyId(gBattlerPartyIndexes[currBattler])], gStringVar1);
+        BufferPartyDisplayName(&gPlayerParty[GetPartyIdFromBattlePartyId(gBattlerPartyIndexes[currBattler])]);
         StringExpandPlaceholders(gStringVar4, gText_PkmnCantSwitchOut);
         return FALSE;
     }
@@ -9483,18 +9511,18 @@ void CursorCb_MoveItemCallback(u8 taskId)
         // create the string describing the move
         if (item2 == ITEM_NONE)
         {
-            GetMonNickname(&gPlayerParty[gPartyMenu.slotId2], gStringVar1);
+            BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId2]);
             CopyItemName(item1, gStringVar2);
             StringExpandPlaceholders(gStringVar4, gText_PkmnWasGivenItem);
         }
         else
         {
-            GetMonNickname(&gPlayerParty[gPartyMenu.slotId], gStringVar1);
+            BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId]);
             CopyItemName(item1, gStringVar2);
             StringExpandPlaceholders(buffer, gText_XsYAnd);
 
             StringAppend(buffer, gText_XsYWereSwapped);
-            GetMonNickname(&gPlayerParty[gPartyMenu.slotId2], gStringVar1);
+            BufferPartyDisplayName(&gPlayerParty[gPartyMenu.slotId2]);
             CopyItemName(item2, gStringVar2);
             StringExpandPlaceholders(gStringVar4, buffer);
         }
@@ -9539,7 +9567,7 @@ void CursorCb_MoveItem(u8 taskId)
     else
     {
         // create and display string about lack of hold item
-        GetMonNickname(mon, gStringVar1);
+        BufferPartyDisplayName(mon);
         StringExpandPlaceholders(gStringVar4, gText_PkmnNotHolding);
         DisplayPartyMenuMessage(gStringVar4, TRUE);
 
@@ -9554,4 +9582,14 @@ static void FieldCallback_RockClimb(void)
     gFieldEffectArguments[0] = GetCursorSelectionMonId();
     FieldEffectStart(FLDEFF_USE_ROCK_CLIMB);
 }
+#if TESTING
+#if PARTY_MENU_STYLE_OPTION
+u16 PARTY_MENU_VARIANT_NAME(TestLevelUpItemQuantity)(struct Pokemon *mon, enum Item item, u16 quantity)
+#else
+u16 PartyMenu_TestLevelUpItemQuantity(struct Pokemon *mon, enum Item item, u16 quantity)
+#endif
+{
+    return GetMaxLevelUpItemQuantity(mon, item, GetItemHoldEffectParam(item), quantity);
+}
+#endif
 #endif // !SWSH_PARTY_MENU || PARTY_MENU_STYLE_OPTION

@@ -2283,3 +2283,80 @@ const struct Tileset gTileset_underwater =
     .metatileAttributes = gMetatileAttributes_underwater,
     .callback = NULL,
 };
+
+// Echo courts have their own secondary tiles, palette banks and collision-neutral art.
+extern void InitTilesetAnim_TrioCourt(void);
+static const u16 sTrioCourtAttributes[1024] = {0};
+
+static const u32 sCourtEchoWoods[] = INCBIN_U32("graphics/trio_echo/EchoWoods.field.bin");
+const struct Tileset gTileset_TrioEchoWoods =
+{
+    .isCompressed = FALSE,
+    .isSecondary = TRUE,
+    .tiles = sCourtEchoWoods,
+    .palettes = (const u16 (*)[16])(sCourtEchoWoods + 3072),
+    .metatiles = (const u16 *)(sCourtEchoWoods + 3200),
+    .metatileAttributes = sTrioCourtAttributes,
+    .callback = InitTilesetAnim_TrioCourt,
+};
+
+static const u32 sCourtMirrorHouse[] = INCBIN_U32("graphics/trio_echo/MirrorHouse.field.bin");
+const struct Tileset gTileset_TrioMirrorHouse =
+{
+    .isCompressed = FALSE,
+    .isSecondary = TRUE,
+    .tiles = sCourtMirrorHouse,
+    .palettes = (const u16 (*)[16])(sCourtMirrorHouse + 3072),
+    .metatiles = (const u16 *)(sCourtMirrorHouse + 3200),
+    .metatileAttributes = sTrioCourtAttributes,
+    .callback = InitTilesetAnim_TrioCourt,
+};
+
+static const u32 sCourtLanternTrail[] = INCBIN_U32("graphics/trio_echo/LanternTrail.field.bin");
+const struct Tileset gTileset_TrioLanternTrail =
+{
+    .isCompressed = FALSE,
+    .isSecondary = TRUE,
+    .tiles = sCourtLanternTrail,
+    .palettes = (const u16 (*)[16])(sCourtLanternTrail + 3072),
+    .metatiles = (const u16 *)(sCourtLanternTrail + 3200),
+    .metatileAttributes = sTrioCourtAttributes,
+    .callback = InitTilesetAnim_TrioCourt,
+};
+
+static const u32 sCourtSpiritRampart[] = INCBIN_U32("graphics/trio_echo/SpiritRampart.field.bin");
+const struct Tileset gTileset_SpiritRampart =
+{
+    .isCompressed = FALSE,
+    .isSecondary = TRUE,
+    .tiles = sCourtSpiritRampart,
+    .palettes = (const u16 (*)[16])(sCourtSpiritRampart + 3072),
+    .metatiles = (const u16 *)(sCourtSpiritRampart + 3200),
+    .metatileAttributes = sTrioCourtAttributes,
+    .callback = InitTilesetAnim_TrioCourt,
+};
+
+static const u32 sCourtSpiritObservatory[] = INCBIN_U32("graphics/trio_echo/SpiritObservatory.field.bin");
+const struct Tileset gTileset_SpiritObservatory =
+{
+    .isCompressed = FALSE,
+    .isSecondary = TRUE,
+    .tiles = sCourtSpiritObservatory,
+    .palettes = (const u16 (*)[16])(sCourtSpiritObservatory + 3072),
+    .metatiles = (const u16 *)(sCourtSpiritObservatory + 3200),
+    .metatileAttributes = sTrioCourtAttributes,
+    .callback = InitTilesetAnim_TrioCourt,
+};
+
+static const u16 sCrownAttributes[1024] = { [7] = 0x65 };
+static const u32 sCourtSpiritCrown[] = INCBIN_U32("graphics/trio_echo/SpiritCrown.field.bin");
+const struct Tileset gTileset_SpiritCrown =
+{
+    .isCompressed = FALSE,
+    .isSecondary = TRUE,
+    .tiles = sCourtSpiritCrown,
+    .palettes = (const u16 (*)[16])(sCourtSpiritCrown + 3072),
+    .metatiles = (const u16 *)(sCourtSpiritCrown + 3200),
+    .metatileAttributes = sCrownAttributes,
+    .callback = InitTilesetAnim_TrioCourt,
+};

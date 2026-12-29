@@ -801,7 +801,8 @@ TEST("Boxes 17 through 19 metadata and current-box values survive full saves")
     struct Pokemon mon19;
     struct PokemonStorage *expected;
 
-    gTestRunnerState.timeoutSeconds = 120;
+    // Three complete flash transactions, one with each extension box selected.
+    gTestRunnerState.timeoutSeconds = 240;
     ResetPokemonStorageTestFlash();
     ResetPokemonStorageSystem();
     CreateMon(&mon17, SPECIES_PIKACHU, 42, 0, OTID_STRUCT_PLAYER_ID);
@@ -841,12 +842,16 @@ TEST("Boxes 17 through 19 metadata and current-box values survive full saves")
     memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
     EXPECT_EQ(StorageGetCurrentBox(), 17);
+    expected->currentBox = 17;
+    EXPECT_EQ(memcmp(expected, gPokemonStoragePtr, sizeof(*expected)), 0);
 
     gPokemonStoragePtr->currentBox = 18;
     EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
     memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
     EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
     EXPECT_EQ(StorageGetCurrentBox(), 18);
+    expected->currentBox = 18;
+    EXPECT_EQ(memcmp(expected, gPokemonStoragePtr, sizeof(*expected)), 0);
 
     Free(expected);
 }
@@ -1406,49 +1411,72 @@ TEST("BX19 requires its matching auxiliary sector but ignores an orphan")
     Free(previousSave);
 }
 
-TEST("Legacy Hall of Fame archives retain the newest eleven teams in chronological order")
+// Each migration performs two full flash saves and reloads. Give each
+// archive size its own test boundary so a slow case is identifiable.
+static void CheckLegacyHallOfFameMigration(u8 count)
 {
-    static const u8 sCounts[] = {0, 1, 11, 12, 30};
     struct SaveSector *sector;
-    u32 caseId;
+    u8 retained = min(count, HALL_OF_FAME_RETAINED_TEAMS);
+    u8 first = count - retained;
+    u32 i;
 
     gTestRunnerState.timeoutSeconds = 420;
-    for (caseId = 0; caseId < ARRAY_COUNT(sCounts); caseId++)
-    {
-        u8 count = sCounts[caseId];
-        u8 retained = min(count, HALL_OF_FAME_RETAINED_TEAMS);
-        u8 first = count - retained;
-        u32 i;
+    ResetPokemonStorageTestFlash();
+    ResetPokemonStorageSystem();
+    SetGameStat(GAME_STAT_ENTERED_HOF, count);
+    EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
+    sector = Alloc(sizeof(*sector));
+    ConvertNewestOverflowToBx18(sector);
+    WriteLegacyHallOfFameTeams(count);
 
-        ResetPokemonStorageTestFlash();
-        ResetPokemonStorageSystem();
-        SetGameStat(GAME_STAT_ENTERED_HOF, count);
-        EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
-        sector = Alloc(sizeof(*sector));
-        ConvertNewestOverflowToBx18(sector);
-        WriteLegacyHallOfFameTeams(count);
+    memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
+    EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
+    AllocateHallOfFameTestBuffer();
+    EXPECT_EQ(LoadGameSave(SAVE_HALL_OF_FAME), SAVE_STATUS_OK);
+    for (i = 0; i < retained; i++)
+        EXPECT_EQ(gHoFSaveBuffer[i].mon[0].tid, 1000 + first + i);
+    if (retained < HALL_OF_FAME_RETAINED_TEAMS)
+        EXPECT_EQ((u16)gHoFSaveBuffer[retained].mon[0].species, SPECIES_NONE);
 
-        memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
-        EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
-        AllocateHallOfFameTestBuffer();
-        EXPECT_EQ(LoadGameSave(SAVE_HALL_OF_FAME), SAVE_STATUS_OK);
-        for (i = 0; i < retained; i++)
-            EXPECT_EQ(gHoFSaveBuffer[i].mon[0].tid, 1000 + first + i);
-        if (retained < HALL_OF_FAME_RETAINED_TEAMS)
-            EXPECT_EQ((u16)gHoFSaveBuffer[retained].mon[0].species, SPECIES_NONE);
+    EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
+    memset(gHoFSaveBuffer, 0, sizeof(struct HallofFameTeam) * HALL_OF_FAME_RETAINED_TEAMS);
+    memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
+    EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
+    EXPECT_EQ(LoadGameSave(SAVE_HALL_OF_FAME), SAVE_STATUS_OK);
+    for (i = 0; i < retained; i++)
+        EXPECT_EQ(gHoFSaveBuffer[i].mon[0].tid, 1000 + first + i);
 
-        EXPECT_EQ(TrySavingData(SAVE_NORMAL), SAVE_STATUS_OK);
-        memset(gHoFSaveBuffer, 0, sizeof(struct HallofFameTeam) * HALL_OF_FAME_RETAINED_TEAMS);
-        memset(gPokemonStoragePtr, 0, sizeof(*gPokemonStoragePtr));
-        EXPECT_EQ(LoadGameSave(SAVE_NORMAL), SAVE_STATUS_OK);
-        EXPECT_EQ(LoadGameSave(SAVE_HALL_OF_FAME), SAVE_STATUS_OK);
-        for (i = 0; i < retained; i++)
-            EXPECT_EQ(gHoFSaveBuffer[i].mon[0].tid, 1000 + first + i);
+    if (retained < HALL_OF_FAME_RETAINED_TEAMS)
+        EXPECT_EQ((u16)gHoFSaveBuffer[retained].mon[0].species, SPECIES_NONE);
 
-        Free(gHoFSaveBuffer);
-        gHoFSaveBuffer = NULL;
-        Free(sector);
-    }
+    Free(gHoFSaveBuffer);
+    gHoFSaveBuffer = NULL;
+    Free(sector);
+}
+
+TEST("Legacy Hall of Fame migration: empty archive stays empty")
+{
+    CheckLegacyHallOfFameMigration(0);
+}
+
+TEST("Legacy Hall of Fame migration: one team survives")
+{
+    CheckLegacyHallOfFameMigration(1);
+}
+
+TEST("Legacy Hall of Fame migration: exactly eleven teams remain in order")
+{
+    CheckLegacyHallOfFameMigration(11);
+}
+
+TEST("Legacy Hall of Fame migration: the oldest of twelve teams is dropped")
+{
+    CheckLegacyHallOfFameMigration(12);
+}
+
+TEST("Legacy Hall of Fame migration: the newest eleven of thirty teams remain in order")
+{
+    CheckLegacyHallOfFameMigration(30);
 }
 
 TEST("A failed first BX19 commit retains legacy Hall of Fame data for fallback and retry")

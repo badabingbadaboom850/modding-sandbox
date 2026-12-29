@@ -171,6 +171,7 @@ struct FieldTimer
     u16 terrainTimer;
     u16 gravityTimer;
     u16 fairyLockTimer;
+    u16 trioDomain; // Source move for the current terrain, battle-local only.
 };
 
 struct AI_SavedBattleMon

@@ -24,6 +24,7 @@
 #include "trig.h"
 #include "window.h"
 #include "constants/rgb.h"
+#include "constants/maps.h"
 #include "constants/songs.h"
 #include "constants/trainers.h"
 #include "constants/battle_anim.h"
@@ -676,16 +677,90 @@ static u8 GetBattleEnvironmentByMapScene(u8 mapBattleScene)
     return BATTLE_ENVIRONMENT_PLAIN;
 }
 
+static u16 EchoBattleMap(void)
+{
+    return ((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum;
+}
+
+// The first 16 KiB are 4bpp tiles, followed by the two screen blocks
+// and 48 colors. Stay below BG0's screen base at block 24.
+static const u32 *GetEchoCourtArt(void)
+{
+    static const u32 woods[] = INCBIN_U32("graphics/trio_echo/EchoWoods.battle.bin");
+    static const u32 mirrors[] = INCBIN_U32("graphics/trio_echo/MirrorHouse.battle.bin");
+    static const u32 trail[] = INCBIN_U32("graphics/trio_echo/LanternTrail.battle.bin");
+    static const u32 SpiritRampart[] = INCBIN_U32("graphics/trio_echo/SpiritRampart.battle.bin");
+    static const u32 SpiritObservatory[] = INCBIN_U32("graphics/trio_echo/SpiritObservatory.battle.bin");
+    static const u32 SpiritCrown[] = INCBIN_U32("graphics/trio_echo/SpiritCrown.battle.bin");
+    static const u32 CrownMind[] = INCBIN_U32("graphics/trio_echo/CrownMind.battle.bin");
+    static const u32 CrownBody[] = INCBIN_U32("graphics/trio_echo/CrownBody.battle.bin");
+    static const u32 CrownSoul[] = INCBIN_U32("graphics/trio_echo/CrownSoul.battle.bin");
+    // A domain temporarily takes precedence over the underlying arena.
+    // Checking live terrain also covers removal, expiry and menu redraws.
+    if (gFieldTimers.trioDomain == MOVE_CROWN_COURT && (gFieldStatuses & STATUS_FIELD_MISTY_TERRAIN))
+        return SpiritCrown;
+    if (gFieldTimers.trioDomain == MOVE_DAWN_KEEP && (gFieldStatuses & STATUS_FIELD_GRASSY_TERRAIN))
+        return SpiritRampart;
+    if (gFieldTimers.trioDomain == MOVE_NINTH_SKY && (gFieldStatuses & STATUS_FIELD_PSYCHIC_TERRAIN))
+        return SpiritObservatory;
+    switch (EchoBattleMap())
+    {
+    case MAP_SPIRIT_RAMPART: return SpiritRampart;
+    case MAP_SPIRIT_OBSERVATORY: return SpiritObservatory;
+    case MAP_RIKO_SPIRIT_CAVERN:
+        switch (GetMonData(&gEnemyParty[0], MON_DATA_SPECIES))
+        {
+        case SPECIES_RIKO_ASPECT_MIND: return CrownMind;
+        case SPECIES_RIKO_ASPECT_BODY: return CrownBody;
+        case SPECIES_RIKO_ASPECT_SOUL: return CrownSoul;
+        default: return SpiritCrown;
+        }
+    case MAP_TRIO_ECHO_WOODS: return woods;
+    case MAP_TRIO_MIRROR_HOUSE: return mirrors;
+    case MAP_TRIO_LANTERN_TRAIL: return trail;
+    default: return NULL;
+    }
+}
+
+static void LoadCourtTiles(u16 environment)
+{
+    const u32 *art = GetEchoCourtArt();
+    if (art != NULL)
+        CpuFastCopy(art, (void *)BG_CHAR_ADDR(2), 0x4000);
+    else
+        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tileset, (void *)BG_CHAR_ADDR(2));
+}
+
+static void LoadCourtMap(u16 environment)
+{
+    const u32 *art = GetEchoCourtArt();
+    if (art != NULL)
+        CpuFastCopy(art + 4096, (void *)BG_SCREEN_ADDR(26), 0x1000);
+    else
+        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tilemap, (void *)BG_SCREEN_ADDR(26));
+}
+
+static void LoadEchoAwarePalette(u16 environment)
+{
+    const u32 *art = GetEchoCourtArt();
+    if (art != NULL)
+        LoadPalette(art + 5120, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
+    else
+    {
+        LoadPalette(gBattleEnvironmentInfo[environment].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
+        TimeMixBattleBgPalette(FALSE);
+    }
+}
+
 // Loads the initial battle environment.
 static void LoadBattleEnvironmentGfx(u16 environment)
 {
     if (environment >= NELEMS(gBattleEnvironmentInfo))
         environment = BATTLE_ENVIRONMENT_PLAIN;  // If higher than the number of entries in gBattleEnvironmentInfo, use the default.
     // Copy to bg3
-    DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tileset, (void *)(BG_CHAR_ADDR(2)));
-    DecompressDataWithHeaderVram(gBattleEnvironmentInfo[environment].background.tilemap, (void *)(BG_SCREEN_ADDR(26)));
-    LoadPalette(gBattleEnvironmentInfo[environment].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
-    TimeMixBattleBgPalette(FALSE);
+    LoadCourtTiles(environment);
+    LoadCourtMap(environment);
+    LoadEchoAwarePalette(environment);
 }
 
 // Loads the entry associated with the battle environment.
@@ -746,6 +821,13 @@ static u8 GetBattleEnvironmentOverride(void)
             return BATTLE_ENVIRONMENT_LEADER;
         else if (trainerClass == TRAINER_CLASS_CHAMPION)
             return BATTLE_ENVIRONMENT_CHAMPION;
+    }
+
+    switch (EchoBattleMap())
+    {
+    case MAP_TRIO_ECHO_WOODS: return BATTLE_ENVIRONMENT_GRASS;
+    case MAP_TRIO_MIRROR_HOUSE: return BATTLE_ENVIRONMENT_WILL;
+    case MAP_TRIO_LANTERN_TRAIL: return BATTLE_ENVIRONMENT_MOUNTAIN;
     }
 
     if (battleScene == MAP_BATTLE_SCENE_NORMAL)
@@ -1193,14 +1275,13 @@ bool8 LoadChosenBattleElement(u8 caseId)
         LoadPalette(gBattleTextboxPalette, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         break;
     case 3:
-        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].background.tileset, (void *)(BG_CHAR_ADDR(2)));
+        LoadCourtTiles(GetBattleEnvironmentOverride());
         break;
     case 4:
-        DecompressDataWithHeaderVram(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].background.tilemap, (void *)(BG_SCREEN_ADDR(26)));
+        LoadCourtMap(GetBattleEnvironmentOverride());
         break;
     case 5:
-        LoadPalette(gBattleEnvironmentInfo[GetBattleEnvironmentOverride()].palette, BG_PLTT_ID(2), 3 * PLTT_SIZE_4BPP);
-        TimeMixBattleBgPalette(FALSE);
+        LoadEchoAwarePalette(GetBattleEnvironmentOverride());
         break;
     case 6:
         LoadBattleMenuWindowGfx();
@@ -1218,16 +1299,25 @@ void DrawTerrainTypeBattleBackground(void)
     switch (gFieldStatuses & STATUS_FIELD_TERRAIN_ANY)
     {
     case STATUS_FIELD_GRASSY_TERRAIN:
-        LoadMoveBg(BG_GRASSY_TERRAIN);
+        if (gFieldTimers.trioDomain == MOVE_DAWN_KEEP)
+            DrawMainBattleBackground();
+        else
+            LoadMoveBg(BG_GRASSY_TERRAIN);
         break;
     case STATUS_FIELD_MISTY_TERRAIN:
-        LoadMoveBg(BG_MISTY_TERRAIN);
+        if (gFieldTimers.trioDomain == MOVE_CROWN_COURT)
+            DrawMainBattleBackground();
+        else
+            LoadMoveBg(BG_MISTY_TERRAIN);
         break;
     case STATUS_FIELD_ELECTRIC_TERRAIN:
         LoadMoveBg(BG_ELECTRIC_TERRAIN);
         break;
     case STATUS_FIELD_PSYCHIC_TERRAIN:
-        LoadMoveBg(BG_PSYCHIC_TERRAIN);
+        if (gFieldTimers.trioDomain == MOVE_NINTH_SKY)
+            DrawMainBattleBackground();
+        else
+            LoadMoveBg(BG_PSYCHIC_TERRAIN);
         break;
     case STATUS_FIELD_SCORCHED_FIELD:
         LoadMoveBg(BG_SCORCHED_TERRAIN);

@@ -1881,7 +1881,7 @@ static void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
 
     GetMonData(mon, MON_DATA_NICKNAME, nickname);
     StringGet_Nickname(nickname);
-    ptr = StringCopy(gDisplayedStringBattle, nickname);
+    ptr = StringCopy(gDisplayedStringBattle, GetTrioDisplayName(GetMonData(mon, MON_DATA_SPECIES), nickname, TRUE));
 
     gender = GetMonGender(mon);
     species = GetMonData(mon, MON_DATA_SPECIES);
@@ -2736,6 +2736,9 @@ static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u8 spriteId1, u8 
     else
         GetMonData(GetBattlerMon(battler), MON_DATA_NICKNAME, gStringVar1);
 
+    const u8 *label = GetTrioDisplayName(GetMonData(illusionMon ? illusionMon : GetBattlerMon(battler), MON_DATA_SPECIES), gStringVar1, TRUE);
+    if (label != gStringVar1)
+        StringCopy(gStringVar1, label);
     while (gStringVar1[totalChar] != EOS)
         totalChar++;
 

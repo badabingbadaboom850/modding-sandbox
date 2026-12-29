@@ -588,8 +588,51 @@ const struct MapLayout *GetMapLayout(u16 mapLayoutId)
     return gMapLayouts[mapLayoutId - 1];
 }
 
+static bool32 IsEchoMap(u16 map)
+{
+    return map == MAP_TRIO_ECHO_WOODS || map == MAP_TRIO_MIRROR_HOUSE || map == MAP_TRIO_LANTERN_TRAIL;
+}
+
+// Resolve both script warps and floor arrows at commit time. Never use
+// arbitrary saved data as a destination or overwrite the engine dynamic warp.
+static void ResolveEchoReturn(void)
+{
+    u16 from = ((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum;
+    u16 to = ((u8)sWarpDestination.mapGroup << 8) | (u8)sWarpDestination.mapNum;
+    if (IsEchoMap(to) && !IsEchoMap(from))
+    {
+        switch (from)
+        {
+        case MAP_CIANWOOD_POKECENTER:
+        case MAP_ECRUTEAK_CITY_POKEMON_CENTER:
+        case MAP_MAHOGANY_TOWN_POKEMON_CENTER:
+        case MAP_OLIVINE_CITY_POKEMON_CENTER:
+            VarSet(VAR_TRIO_ECHO_CENTER, from);
+            break;
+        default:
+            VarSet(VAR_TRIO_ECHO_CENTER, 0);
+            break;
+        }
+    }
+    else if (to == MAP_GOLDENROD_CITY_POKEMON_CENTER && IsEchoMap(from))
+    {
+        u16 center = VarGet(VAR_TRIO_ECHO_CENTER);
+        switch (center)
+        {
+        case MAP_CIANWOOD_POKECENTER:
+        case MAP_ECRUTEAK_CITY_POKEMON_CENTER:
+        case MAP_MAHOGANY_TOWN_POKEMON_CENTER:
+        case MAP_OLIVINE_CITY_POKEMON_CENTER:
+            SetWarpDestination(MAP_GROUP(center), MAP_NUM(center), WARP_ID_NONE, 7, 6);
+            break;
+        }
+        VarSet(VAR_TRIO_ECHO_CENTER, 0);
+    }
+}
+
 void ApplyCurrentWarp(void)
 {
+    ResolveEchoReturn();
     gLastUsedWarp = gSaveBlock1Ptr->location;
     gSaveBlock1Ptr->location = sWarpDestination;
     sFixedDiveWarp = sDummyWarpData;
@@ -688,6 +731,16 @@ void SetWarpDestination(s8 mapGroup, s8 mapNum, s8 warpId, s8 x, s8 y)
 
 void SetWarpDestinationToMapWarp(s8 mapGroup, s8 mapNum, s8 warpId)
 {
+    // The southeast Vermilion house becomes the reformed cartel cafe.
+    if (mapGroup == MAP_GROUP(MAP_VERMILION_CITY_HOUSE3)
+        && mapNum == MAP_NUM(MAP_VERMILION_CITY_HOUSE3)
+        && warpId == 0
+        && (VarGet(VAR_TRIO_GANG_WINS) >= 6
+            || (VarGet(VAR_TRIO_GANG_ACTIVE_WAVE) == 6 && VarGet(VAR_TRIO_GANG_PHASE) == 2)))
+    {
+        SetWarpDestination(MAP_GROUP(MAP_TRIO_GREEDENT_CAFE), MAP_NUM(MAP_TRIO_GREEDENT_CAFE), 0, -1, -1);
+        return;
+    }
     SetWarpDestination(mapGroup, mapNum, warpId, -1, -1);
 }
 
@@ -2126,7 +2179,15 @@ void CB2_ContinueSavedGame(void)
     else if (trainerHillMapId != 0)
         InitTrainerHillMap();
     else
+    {
+        // Old saves can contain a window of National Park or House Lab tiles.
+        // Rebuild these courts from their new layouts and persistent
+        // puzzle variables instead of overlaying those retired tile numbers.
+        if (gMapHeader.mapLayoutId == LAYOUT_RIKO_SPIRIT_CAVERN
+         || IsEchoMap(((u8)gSaveBlock1Ptr->location.mapGroup << 8) | (u8)gSaveBlock1Ptr->location.mapNum))
+            CpuFill16(0, gSaveBlock1Ptr->mapView, sizeof(gSaveBlock1Ptr->mapView));
         InitMapFromSavedGame();
+    }
 
     PlayTimeCounter_Start();
     ScriptContext_Init();
