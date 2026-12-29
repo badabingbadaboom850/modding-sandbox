@@ -2264,6 +2264,9 @@ static const u8 sRecordedBattleTextSpeeds[] =
     [OPTIONS_TEXT_SPEED_FASTER]  = 0,
 };
 
+static const u8 sText_CrownCourt[] = _("Riko takes her throne! Mist guards the court.");
+static const u8 sText_DawnKeep[] = _("Penny lights the keep! Healing grass grows underfoot.");
+static const u8 sText_NinthSky[] = _("Bijuu taps the moon. Psychic power fills the sky!");
 void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
 {
     s32 i;
@@ -2749,6 +2752,12 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
         else
         {
             stringPtr = gBattleStringsTable[stringID];
+            if (stringID == STRINGID_TERRAINBECOMESMISTY && gFieldTimers.trioDomain == MOVE_CROWN_COURT)
+                stringPtr = sText_CrownCourt;
+            else if (stringID == STRINGID_TERRAINBECOMESGRASSY && gFieldTimers.trioDomain == MOVE_DAWN_KEEP)
+                stringPtr = sText_DawnKeep;
+            else if (stringID == STRINGID_TERRAINBECOMESPSYCHIC && gFieldTimers.trioDomain == MOVE_NINTH_SKY)
+                stringPtr = sText_NinthSky;
         }
         break;
     }
@@ -2803,6 +2812,15 @@ static const u8 *TryGetStatusString(u8 *src)
     return NULL;
 }
 
+// Only expand titles in battle text scratch space (32+ bytes).
+static void GetTrioBattleName(struct Pokemon *mon, u8 *dst)
+{
+    u8 nick[POKEMON_NAME_LENGTH + 1];
+    GetMonData(mon, MON_DATA_NICKNAME, nick);
+    StringGet_Nickname(nick);
+    StringCopy(dst, GetTrioDisplayName(GetMonData(mon, MON_DATA_SPECIES), nick, FALSE));
+}
+
 static void GetBattlerNick(enum BattlerId battler, u8 *dst)
 {
     struct Pokemon *illusionMon = GetIllusionMonPtr(battler);
@@ -2810,8 +2828,7 @@ static void GetBattlerNick(enum BattlerId battler, u8 *dst)
 
     if (illusionMon != NULL)
         mon = illusionMon;
-    GetMonData(mon, MON_DATA_NICKNAME, dst);
-    StringGet_Nickname(dst);
+    GetTrioBattleName(mon, dst);
 }
 
 #define HANDLE_NICKNAME_STRING_CASE(battler)                            \
@@ -3698,7 +3715,7 @@ void ExpandBattleTextBuffPlaceholders(const u8 *src, u8 *dst)
 {
     u32 srcID = 1;
     u32 value = 0;
-    u8 nickname[POKEMON_NAME_LENGTH + 1];
+    u8 nickname[32];
     u16 hword;
 
     *dst = EOS;
@@ -3754,8 +3771,7 @@ void ExpandBattleTextBuffPlaceholders(const u8 *src, u8 *dst)
                         StringAppend(dst, sText_WildPkmnPrefix);
                 }
             }
-            GetMonData(&GetBattlerParty(src[srcID + 1])[src[srcID + 2]], MON_DATA_NICKNAME, nickname);
-            StringGet_Nickname(nickname);
+            GetTrioBattleName(&GetBattlerParty(src[srcID + 1])[src[srcID + 2]], nickname);
             StringAppend(dst, nickname);
             srcID += 3;
             break;

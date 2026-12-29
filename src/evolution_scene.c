@@ -256,8 +256,8 @@ void EvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, bool8 canStopEvo, u
     AllocateMonSpritesGfx();
 
     GetMonData(mon, MON_DATA_NICKNAME, name);
-    StringCopy_Nickname(gStringVar1, name);
-    StringCopy(gStringVar2, GetSpeciesName(postEvoSpecies));
+    StringCopy(gStringVar1, GetTrioDisplayName(GetMonData(mon, MON_DATA_SPECIES), name, FALSE));
+    StringCopy(gStringVar2, GetTrioDisplayName(postEvoSpecies, NULL, FALSE));
 
     // preEvo sprite
     currSpecies = GetMonData(mon, MON_DATA_SPECIES);
@@ -480,8 +480,8 @@ void TradeEvolutionScene(struct Pokemon *mon, u16 postEvoSpecies, u8 preEvoSprit
     bool8 isShiny;
 
     GetMonData(mon, MON_DATA_NICKNAME, name);
-    StringCopy_Nickname(gStringVar1, name);
-    StringCopy(gStringVar2, GetSpeciesName(postEvoSpecies));
+    StringCopy(gStringVar1, GetTrioDisplayName(GetMonData(mon, MON_DATA_SPECIES), name, FALSE));
+    StringCopy(gStringVar2, GetTrioDisplayName(postEvoSpecies, NULL, FALSE));
 
     gAffineAnimsDisabled = TRUE;
 

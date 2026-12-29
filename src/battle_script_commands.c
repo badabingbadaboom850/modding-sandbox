@@ -13313,7 +13313,9 @@ void BS_SetTerrain(void)
     }
     else if (statusFlag)
     {
-        TryChangeBattleTerrain(gBattlerAttacker, statusFlag);
+        if (TryChangeBattleTerrain(gBattlerAttacker, statusFlag)
+            && gCurrentMove >= MOVE_CROWN_COURT && gCurrentMove <= MOVE_NINTH_SKY)
+            gFieldTimers.trioDomain = gCurrentMove;
         gBattlescriptCurrInstr = cmd->nextInstr;
     }
     else

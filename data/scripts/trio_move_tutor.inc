@@ -5,10 +5,11 @@ TrioMoveTutor_Scott::
 	call TrioOutfit_Scott
 	msgbox TrioMoveTutor_Intro, MSGBOX_DEFAULT
 TrioMoveTutor_ChooseService:
-	dynmultichoice 0, 0, FALSE, 4, 0, DYN_MULTICHOICE_CB_NONE, TrioMoveTutor_SignatureName, TrioMoveTutor_ElementalName, TrioMoveTutor_AlbumName, TrioMoveTutor_ExitName
+	dynmultichoice 0, 0, FALSE, 5, 0, DYN_MULTICHOICE_CB_NONE, TrioMoveTutor_SignatureName, TrioMoveTutor_ElementalName, TrioMoveTutor_AlbumName, TrioMoveTutor_DomainName, TrioMoveTutor_ExitName
 	goto_if_eq VAR_RESULT, 0, TrioMoveTutor_ChooseGirl
 	goto_if_eq VAR_RESULT, 1, TrioMoveTutor_Elemental
 	goto_if_eq VAR_RESULT, 2, TrioMoveTutor_Album
+	goto_if_eq VAR_RESULT, 3, TrioMoveTutor_Domains
 	goto TrioMoveTutor_End
 TrioMoveTutor_Elemental:
 	msgbox TrioMoveTutor_ElementalIntro, MSGBOX_DEFAULT
@@ -253,7 +254,7 @@ TrioMoveTutor_End:
 	release
 	end
 TrioMoveTutor_Intro:
-	.string "Hey, gorgeous!\nPrivate lessons? For you?\pAlways free. Pick a girl,\nthen her next little\ptrick.$"
+	.string "Hey, gorgeous!\nLessons are on the house.\pThe girls have learned to\nbring their worlds to us.\pPick Domains if you want\nto see what I mean.$"
 TrioMoveTutor_RikoName:
 	.string "Riko$"
 TrioMoveTutor_PennyName:
@@ -369,3 +370,53 @@ TrioMoveTutor_Album:
 	goto TrioMoveTutor_ChooseService
 TrioMoveTutor_AlbumName:
 	.string "Outfit album$"
+
+
+TrioMoveTutor_DomainName:
+	.string "Domains$"
+TrioMoveTutor_Domains:
+	msgbox TrioMoveTutor_DomainIntro, MSGBOX_DEFAULT
+TrioMoveTutor_DomainMenu:
+	dynmultichoice 0, 0, FALSE, 4, 0, DYN_MULTICHOICE_CB_NONE, TrioMoveTutor_Name_CROWN_COURT, TrioMoveTutor_Name_DAWN_KEEP, TrioMoveTutor_Name_NINTH_SKY, TrioMoveTutor_BackName
+	goto_if_eq VAR_RESULT, 0, TrioMoveTutor_Lesson_CROWN_COURT
+	goto_if_eq VAR_RESULT, 1, TrioMoveTutor_Lesson_DAWN_KEEP
+	goto_if_eq VAR_RESULT, 2, TrioMoveTutor_Lesson_NINTH_SKY
+	goto TrioMoveTutor_ChooseService
+TrioMoveTutor_DomainIntro:
+	.string "One world at a time.\nFive turns each.\pA new terrain replaces\nthe old one. Weather\lcan stay, too.$"
+TrioMoveTutor_Name_CROWN_COURT:
+	.string "Riko - Crown Court$"
+TrioMoveTutor_Desc_CROWN_COURT:
+	.string "Fairy Queen Riko calls\nfor her crown.\pMist guards grounded\nallies and foes from\lnew status conditions.\pTeach Crown Court\nto Riko?$"
+TrioMoveTutor_Lesson_CROWN_COURT:
+	msgbox TrioMoveTutor_Desc_CROWN_COURT, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioMoveTutor_DomainMenu
+	setvar VAR_0x8005, MOVE_CROWN_COURT
+	fadescreen FADE_TO_BLACK
+	special ChooseMonForMoveTutor
+	waitstate
+	goto TrioMoveTutor_DomainMenu
+TrioMoveTutor_Name_DAWN_KEEP:
+	.string "Penny - Dawn Keep$"
+TrioMoveTutor_Desc_DAWN_KEEP:
+	.string "Penny leaves the porch\nlight on for everyone.\pGrounded allies and foes\nrecover HP each turn.\pTeach Dawn Keep\nto Penny?$"
+TrioMoveTutor_Lesson_DAWN_KEEP:
+	msgbox TrioMoveTutor_Desc_DAWN_KEEP, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioMoveTutor_DomainMenu
+	setvar VAR_0x8005, MOVE_DAWN_KEEP
+	fadescreen FADE_TO_BLACK
+	special ChooseMonForMoveTutor
+	waitstate
+	goto TrioMoveTutor_DomainMenu
+TrioMoveTutor_Name_NINTH_SKY:
+	.string "Bijuu - Ninth Sky$"
+TrioMoveTutor_Desc_NINTH_SKY:
+	.string "Bijuu bats the moon\nacross the sky.\pPsychic moves get a boost.\nGrounded targets dodge\lfoes' priority attacks.\pTeach Ninth Sky\nto Bijuu?$"
+TrioMoveTutor_Lesson_NINTH_SKY:
+	msgbox TrioMoveTutor_Desc_NINTH_SKY, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, TrioMoveTutor_DomainMenu
+	setvar VAR_0x8005, MOVE_NINTH_SKY
+	fadescreen FADE_TO_BLACK
+	special ChooseMonForMoveTutor
+	waitstate
+	goto TrioMoveTutor_DomainMenu

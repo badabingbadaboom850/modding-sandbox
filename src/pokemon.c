@@ -3236,6 +3236,102 @@ const u8 *GetSpeciesName(u16 species)
     return gSpeciesInfo[species].speciesName;
 }
 
+// Display titles never enter the boxed nickname or the species-name array.
+// Keep the short column within ten glyphs for the party and health boxes.
+static const struct
+{
+    const u8 *full;
+    const u8 *shortName;
+} sTrioTitles[SPECIES_EGG - SPECIES_RIKO] =
+{
+    [SPECIES_RIKO_WING - SPECIES_RIKO] = {COMPOUND_STRING("Fairy Queen Riko"), COMPOUND_STRING("Queen Riko")},
+    [SPECIES_RIKO_ECHO - SPECIES_RIKO] = {COMPOUND_STRING("Twin Echo Riko"), COMPOUND_STRING("Echo Riko")},
+    [SPECIES_RIKO_SPIRIT - SPECIES_RIKO] = {COMPOUND_STRING("Sovereign Riko"), COMPOUND_STRING("Crown Riko")},
+    [SPECIES_RIKO_ASPECT_MIND - SPECIES_RIKO] = {COMPOUND_STRING("Riko's Mind"), COMPOUND_STRING("Riko Mind")},
+    [SPECIES_RIKO_ASPECT_BODY - SPECIES_RIKO] = {COMPOUND_STRING("Riko's Body"), COMPOUND_STRING("Riko Body")},
+    [SPECIES_RIKO_ASPECT_SOUL - SPECIES_RIKO] = {COMPOUND_STRING("Riko's Soul"), COMPOUND_STRING("Riko Soul")},
+    [SPECIES_MEGA_RIKO_SPIRIT - SPECIES_RIKO] = {COMPOUND_STRING("Empress Riko"), COMPOUND_STRING("Queen Riko")},
+    [SPECIES_MEGA_BIJUU_SPIRIT - SPECIES_RIKO] = {COMPOUND_STRING("Starfire Bijuu"), COMPOUND_STRING("Nova Bijuu")},
+    [SPECIES_MEGA_PENNY_SPIRIT - SPECIES_RIKO] = {COMPOUND_STRING("Dawnkeeper Penny"), COMPOUND_STRING("Dawn Penny")},
+    [SPECIES_RIKO_FIRE - SPECIES_RIKO] = {COMPOUND_STRING("Flame Queen Riko"), COMPOUND_STRING("Flare Riko")},
+    [SPECIES_RIKO_WATER - SPECIES_RIKO] = {COMPOUND_STRING("Tidecaller Riko"), COMPOUND_STRING("Tide Riko")},
+    [SPECIES_RIKO_GRASS - SPECIES_RIKO] = {COMPOUND_STRING("Grove Queen Riko"), COMPOUND_STRING("Leaf Riko")},
+    [SPECIES_RIKO_ELECTRIC - SPECIES_RIKO] = {COMPOUND_STRING("Storm Queen Riko"), COMPOUND_STRING("Volt Riko")},
+    [SPECIES_RIKO_ICE - SPECIES_RIKO] = {COMPOUND_STRING("Snow Queen Riko"), COMPOUND_STRING("Snow Riko")},
+    [SPECIES_RIKO_PSYCHIC - SPECIES_RIKO] = {COMPOUND_STRING("Oracle Riko"), COMPOUND_STRING("Seer Riko")},
+    [SPECIES_RIKO_FLYING - SPECIES_RIKO] = {COMPOUND_STRING("Sky Dancer Riko"), COMPOUND_STRING("Sky Riko")},
+    [SPECIES_RIKO_DRAGON - SPECIES_RIKO] = {COMPOUND_STRING("Dragon Queen Riko"), COMPOUND_STRING("Wyrm Riko")},
+    [SPECIES_RIKO_FLOWER - SPECIES_RIKO] = {COMPOUND_STRING("Rose Queen Riko"), COMPOUND_STRING("Rose Riko")},
+    [SPECIES_RIKO_BALLOON - SPECIES_RIKO] = {COMPOUND_STRING("Balloon Pilot Riko"), COMPOUND_STRING("Air Riko")},
+    [SPECIES_RIKO_PRINCESS - SPECIES_RIKO] = {COMPOUND_STRING("Princess Riko"), COMPOUND_STRING("Lady Riko")},
+    [SPECIES_RIKO_RAINCOAT - SPECIES_RIKO] = {COMPOUND_STRING("Raincoat Riko"), COMPOUND_STRING("Rain Riko")},
+    [SPECIES_RIKO_FIGHTING - SPECIES_RIKO] = {COMPOUND_STRING("Pom Fu Master Riko"), COMPOUND_STRING("PomFu Riko")},
+    [SPECIES_RIKO_BUG - SPECIES_RIKO] = {COMPOUND_STRING("Queen Bee Riko"), COMPOUND_STRING("Bee Riko")},
+    [SPECIES_RIKO_BUTTERFLY - SPECIES_RIKO] = {COMPOUND_STRING("Butterfly Riko"), COMPOUND_STRING("Silk Riko")},
+    [SPECIES_RIKO_WITCH - SPECIES_RIKO] = {COMPOUND_STRING("Little Witch Riko"), COMPOUND_STRING("Witch Riko")},
+    [SPECIES_RIKO_LEAVES - SPECIES_RIKO] = {COMPOUND_STRING("Autumn Queen Riko"), COMPOUND_STRING("Fall Riko")},
+    [SPECIES_RIKO_TURKEY - SPECIES_RIKO] = {COMPOUND_STRING("Turkey Queen Riko"), COMPOUND_STRING("Chef Riko")},
+    [SPECIES_RIKO_SANTA - SPECIES_RIKO] = {COMPOUND_STRING("Santa Riko"), COMPOUND_STRING("Santa Riko")},
+    [SPECIES_RIKO_PARTY - SPECIES_RIKO] = {COMPOUND_STRING("Party Queen Riko"), COMPOUND_STRING("Star Riko")},
+    [SPECIES_BIJUU_FIGHTING - SPECIES_RIKO] = {COMPOUND_STRING("Street Champ Bijuu"), COMPOUND_STRING("Ace Bijuu")},
+    [SPECIES_BIJUU_POISON - SPECIES_RIKO] = {COMPOUND_STRING("Venom Fang Bijuu"), COMPOUND_STRING("Tox Bijuu")},
+    [SPECIES_BIJUU_GROUND - SPECIES_RIKO] = {COMPOUND_STRING("Dune Stalker Bijuu"), COMPOUND_STRING("Dune Bijuu")},
+    [SPECIES_BIJUU_ROCK - SPECIES_RIKO] = {COMPOUND_STRING("Crystal Claw Bijuu"), COMPOUND_STRING("Gem Bijuu")},
+    [SPECIES_BIJUU_BUG - SPECIES_RIKO] = {COMPOUND_STRING("Firefly Bijuu"), COMPOUND_STRING("Glow Bijuu")},
+    [SPECIES_BIJUU_GHOST - SPECIES_RIKO] = {COMPOUND_STRING("Phantom Bijuu"), COMPOUND_STRING("Boo Bijuu")},
+    [SPECIES_BIJUU_DARK - SPECIES_RIKO] = {COMPOUND_STRING("Midnight Bijuu"), COMPOUND_STRING("Moon Bijuu")},
+    [SPECIES_BIJUU_STEEL - SPECIES_RIKO] = {COMPOUND_STRING("Iron Claw Bijuu"), COMPOUND_STRING("Iron Bijuu")},
+    [SPECIES_BIJUU_PSYCHIC - SPECIES_RIKO] = {COMPOUND_STRING("Stargazer Bijuu"), COMPOUND_STRING("Seer Bijuu")},
+    [SPECIES_BIJUU_ICE - SPECIES_RIKO] = {COMPOUND_STRING("Frost Fang Bijuu"), COMPOUND_STRING("Ice Bijuu")},
+    [SPECIES_BIJUU_SPIRIT - SPECIES_RIKO] = {COMPOUND_STRING("Celestial Bijuu"), COMPOUND_STRING("Star Bijuu")},
+    [SPECIES_BIJUU_EMBER - SPECIES_RIKO] = {COMPOUND_STRING("Ember Tail Bijuu"), COMPOUND_STRING("Fire Bijuu")},
+    [SPECIES_BIJUU_BOX - SPECIES_RIKO] = {COMPOUND_STRING("Box Bandit Bijuu"), COMPOUND_STRING("Box Bijuu")},
+    [SPECIES_BIJUU_BREAD - SPECIES_RIKO] = {COMPOUND_STRING("Bread Loaf Bijuu"), COMPOUND_STRING("Loaf Bijuu")},
+    [SPECIES_BIJUU_DETECTIVE - SPECIES_RIKO] = {COMPOUND_STRING("Detective Bijuu"), COMPOUND_STRING("Spy Bijuu")},
+    [SPECIES_BIJUU_ASTRONAUT - SPECIES_RIKO] = {COMPOUND_STRING("Astronaut Bijuu"), COMPOUND_STRING("Sky Bijuu")},
+    [SPECIES_BIJUU_VAMPIRE - SPECIES_RIKO] = {COMPOUND_STRING("Countess Bijuu"), COMPOUND_STRING("Bat Bijuu")},
+    [SPECIES_BIJUU_SWEATER - SPECIES_RIKO] = {COMPOUND_STRING("Cozy Cocoa Bijuu"), COMPOUND_STRING("Cozy Bijuu")},
+    [SPECIES_BIJUU_CHEF - SPECIES_RIKO] = {COMPOUND_STRING("Pastry Chef Bijuu"), COMPOUND_STRING("Chef Bijuu")},
+    [SPECIES_BIJUU_PRESENT - SPECIES_RIKO] = {COMPOUND_STRING("Gift Box Bijuu"), COMPOUND_STRING("Gift Bijuu")},
+    [SPECIES_BIJUU_GALA - SPECIES_RIKO] = {COMPOUND_STRING("Gala Star Bijuu"), COMPOUND_STRING("Gala Bijuu")},
+    [SPECIES_PENNY_GUARDIAN - SPECIES_RIKO] = {COMPOUND_STRING("Guardian Penny"), COMPOUND_STRING("Dame Penny")},
+    [SPECIES_PENNY_BRAVE - SPECIES_RIKO] = {COMPOUND_STRING("Lionheart Penny"), COMPOUND_STRING("Bold Penny")},
+    [SPECIES_PENNY_SPIRIT - SPECIES_RIKO] = {COMPOUND_STRING("Dawn Knight Penny"), COMPOUND_STRING("Dawn Penny")},
+    [SPECIES_PENNY_GROUND - SPECIES_RIKO] = {COMPOUND_STRING("Burrow Scout Penny"), COMPOUND_STRING("Dig Penny")},
+    [SPECIES_PENNY_STEEL - SPECIES_RIKO] = {COMPOUND_STRING("Iron Knight Penny"), COMPOUND_STRING("Iron Penny")},
+    [SPECIES_PENNY_WATER - SPECIES_RIKO] = {COMPOUND_STRING("Tide Knight Penny"), COMPOUND_STRING("Tide Penny")},
+    [SPECIES_PENNY_GRASS - SPECIES_RIKO] = {COMPOUND_STRING("Clover Knight Penny"), COMPOUND_STRING("Leaf Penny")},
+    [SPECIES_PENNY_HOTDOG - SPECIES_RIKO] = {COMPOUND_STRING("Hot Dog Penny"), COMPOUND_STRING("Bun Penny")},
+    [SPECIES_PENNY_HOTDOG_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Hot Dog Penny"), COMPOUND_STRING("Bun Penny")},
+    [SPECIES_PENNY_LIFEGUARD - SPECIES_RIKO] = {COMPOUND_STRING("Lifeguard Penny"), COMPOUND_STRING("Bay Penny")},
+    [SPECIES_PENNY_LIFEGUARD_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Lifeguard Penny"), COMPOUND_STRING("Bay Penny")},
+    [SPECIES_PENNY_BALLERINA - SPECIES_RIKO] = {COMPOUND_STRING("Ballerina Penny"), COMPOUND_STRING("Tutu Penny")},
+    [SPECIES_PENNY_BALLERINA_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Ballerina Penny"), COMPOUND_STRING("Tutu Penny")},
+    [SPECIES_PENNY_PUMPKIN - SPECIES_RIKO] = {COMPOUND_STRING("Pumpkin Pie Penny"), COMPOUND_STRING("Pie Penny")},
+    [SPECIES_PENNY_PUMPKIN_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Pumpkin Pie Penny"), COMPOUND_STRING("Pie Penny")},
+    [SPECIES_PENNY_STARS - SPECIES_RIKO] = {COMPOUND_STRING("Starlight Penny"), COMPOUND_STRING("Star Penny")},
+    [SPECIES_PENNY_STARS_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Starlight Penny"), COMPOUND_STRING("Star Penny")},
+    [SPECIES_PENNY_REINDEER - SPECIES_RIKO] = {COMPOUND_STRING("Reindeer Penny"), COMPOUND_STRING("Doe Penny")},
+    [SPECIES_PENNY_REINDEER_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Reindeer Penny"), COMPOUND_STRING("Doe Penny")},
+    [SPECIES_PENNY_YAM - SPECIES_RIKO] = {COMPOUND_STRING("Sweet Potato Penny"), COMPOUND_STRING("Yam Penny")},
+    [SPECIES_PENNY_YAM_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Sweet Potato Penny"), COMPOUND_STRING("Yam Penny")},
+    [SPECIES_PENNY_SWEATER - SPECIES_RIKO] = {COMPOUND_STRING("Sweater Penny"), COMPOUND_STRING("Knit Penny")},
+    [SPECIES_PENNY_SWEATER_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Sweater Penny"), COMPOUND_STRING("Knit Penny")},
+    [SPECIES_PENNY_BLANKET - SPECIES_RIKO] = {COMPOUND_STRING("Blanket Fort Penny"), COMPOUND_STRING("Cozy Penny")},
+    [SPECIES_PENNY_BLANKET_DACHSBUN - SPECIES_RIKO] = {COMPOUND_STRING("Blanket Fort Penny"), COMPOUND_STRING("Cozy Penny")},
+};
+
+const u8 *GetTrioDisplayName(u16 species, const u8 *nickname, bool32 compact)
+{
+    const u8 *name = nickname ? nickname : GetSpeciesName(species);
+    if (species < SPECIES_RIKO || species >= SPECIES_EGG
+        || !sTrioTitles[species - SPECIES_RIKO].full)
+        return name;
+    if (nickname && StringCompare(nickname, GetSpeciesName(species)) != 0)
+        return nickname;
+    return compact ? sTrioTitles[species - SPECIES_RIKO].shortName : sTrioTitles[species - SPECIES_RIKO].full;
+}
+
 const u8 *GetSpeciesCategory(u16 species)
 {
     species = SanitizeSpeciesId(species);
@@ -5347,13 +5443,13 @@ static bool32 CanLearnFamilySignature(u16 species, enum Move move)
     if (species == SPECIES_NONE || species >= NUM_SPECIES || species == SPECIES_EGG)
         return FALSE;
     const u16 *forms = gSpeciesInfo[species].formSpeciesIdTable;
-    if (move >= MOVE_BLANKEY_TIME && move <= MOVE_SAFE_WITH_YOU)
+    if (move == MOVE_DAWN_KEEP || (move >= MOVE_BLANKEY_TIME && move <= MOVE_SAFE_WITH_YOU))
 #if P_FAMILY_FIDOUGH
         return forms == sPennySpiritFormSpeciesIdTable;
 #else
         return FALSE;
 #endif
-    if (move >= MOVE_COCOA_POUNCE && move <= MOVE_ABSOLUTELY_FERAL)
+    if (move == MOVE_NINTH_SKY || (move >= MOVE_COCOA_POUNCE && move <= MOVE_ABSOLUTELY_FERAL))
 #if P_FAMILY_BIJUU
         return forms == sBijuuFormSpeciesIdTable;
 #else
@@ -5368,7 +5464,7 @@ static bool32 CanLearnFamilySignature(u16 species, enum Move move)
 
 u8 CanLearnTeachableMove(u16 species, enum Move move)
 {
-    if ((move >= MOVE_BLANKEY_TIME && move <= MOVE_DRAMA_QUEEN)
+    if ((move >= MOVE_BLANKEY_TIME && move <= MOVE_NINTH_SKY)
         || move == MOVE_FLOOF_FURY || move == MOVE_MEGA_RIKO)
         return CanLearnFamilySignature(species, move);
     const u16 *teachableLearnset = GetSpeciesTeachableLearnset(species);

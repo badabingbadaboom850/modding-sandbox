@@ -1030,6 +1030,9 @@ enum __attribute__((packed)) Move
     MOVE_MAIN_CHARACTER,
     MOVE_LAST_WORD,
     MOVE_DRAMA_QUEEN,
+    MOVE_CROWN_COURT,
+    MOVE_DAWN_KEEP,
+    MOVE_NINTH_SKY,
     MOVES_COUNT_ALL,
 };
 

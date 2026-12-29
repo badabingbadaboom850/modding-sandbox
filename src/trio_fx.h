@@ -275,7 +275,11 @@ static void TryTrioAnimation(u32 move)
     u32 family;
     if (IsContest() || gBattleAnimAttacker >= MAX_BATTLERS_COUNT)
         return;
-    if (move == MOVE_FLOOF_FURY) index = TRIO_FLOOF;
+    // Reuse each girl's ceremonial wind-up before the terrain transition.
+    if (move == MOVE_CROWN_COURT) index = TRIO_FIRST_CAST + 5;
+    else if (move == MOVE_DAWN_KEEP) index = TRIO_FIRST_CAST;
+    else if (move == MOVE_NINTH_SKY) index = TRIO_FIRST_CAST + 1;
+    else if (move == MOVE_FLOOF_FURY) index = TRIO_FLOOF;
     else if (move == MOVE_MEGA_RIKO) index = TRIO_POM;
     else if (move >= MOVE_BLANKEY_TIME && move <= MOVE_DRAMA_QUEEN) index = move - MOVE_BLANKEY_TIME;
     else

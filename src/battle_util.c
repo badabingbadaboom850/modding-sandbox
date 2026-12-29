@@ -2423,6 +2423,7 @@ bool32 TryChangeBattleTerrain(enum BattlerId battler, u32 statusFlag)
 
     if (!(gFieldStatuses & statusFlag))
     {
+        gFieldTimers.trioDomain = MOVE_NONE;
         gFieldStatuses &= ~STATUS_FIELD_TERRAIN_ANY;
         gFieldStatuses |= statusFlag;
         for (enum BattlerId i = 0; i < gBattlersCount; i++)

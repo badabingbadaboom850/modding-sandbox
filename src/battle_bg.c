@@ -695,6 +695,14 @@ static const u32 *GetEchoCourtArt(void)
     static const u32 CrownMind[] = INCBIN_U32("graphics/trio_echo/CrownMind.battle.bin");
     static const u32 CrownBody[] = INCBIN_U32("graphics/trio_echo/CrownBody.battle.bin");
     static const u32 CrownSoul[] = INCBIN_U32("graphics/trio_echo/CrownSoul.battle.bin");
+    // A domain temporarily takes precedence over the underlying arena.
+    // Checking live terrain also covers removal, expiry and menu redraws.
+    if (gFieldTimers.trioDomain == MOVE_CROWN_COURT && (gFieldStatuses & STATUS_FIELD_MISTY_TERRAIN))
+        return SpiritCrown;
+    if (gFieldTimers.trioDomain == MOVE_DAWN_KEEP && (gFieldStatuses & STATUS_FIELD_GRASSY_TERRAIN))
+        return SpiritRampart;
+    if (gFieldTimers.trioDomain == MOVE_NINTH_SKY && (gFieldStatuses & STATUS_FIELD_PSYCHIC_TERRAIN))
+        return SpiritObservatory;
     switch (EchoBattleMap())
     {
     case MAP_SPIRIT_RAMPART: return SpiritRampart;
@@ -1291,16 +1299,25 @@ void DrawTerrainTypeBattleBackground(void)
     switch (gFieldStatuses & STATUS_FIELD_TERRAIN_ANY)
     {
     case STATUS_FIELD_GRASSY_TERRAIN:
-        LoadMoveBg(BG_GRASSY_TERRAIN);
+        if (gFieldTimers.trioDomain == MOVE_DAWN_KEEP)
+            DrawMainBattleBackground();
+        else
+            LoadMoveBg(BG_GRASSY_TERRAIN);
         break;
     case STATUS_FIELD_MISTY_TERRAIN:
-        LoadMoveBg(BG_MISTY_TERRAIN);
+        if (gFieldTimers.trioDomain == MOVE_CROWN_COURT)
+            DrawMainBattleBackground();
+        else
+            LoadMoveBg(BG_MISTY_TERRAIN);
         break;
     case STATUS_FIELD_ELECTRIC_TERRAIN:
         LoadMoveBg(BG_ELECTRIC_TERRAIN);
         break;
     case STATUS_FIELD_PSYCHIC_TERRAIN:
-        LoadMoveBg(BG_PSYCHIC_TERRAIN);
+        if (gFieldTimers.trioDomain == MOVE_NINTH_SKY)
+            DrawMainBattleBackground();
+        else
+            LoadMoveBg(BG_PSYCHIC_TERRAIN);
         break;
     case STATUS_FIELD_SCORCHED_FIELD:
         LoadMoveBg(BG_SCORCHED_TERRAIN);
